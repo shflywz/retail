@@ -38,7 +38,6 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
 
   // Helper untuk ambil icon aman dari DB
   const getIconPath = (iconName) => {
-    console.log(iconName);
     if (!iconName) return mdiIcons.mdiHelpCircleOutline;
     const key = iconName.trim();
     return mdiIcons[key] || mdiIcons.mdiHelpCircleOutline;
@@ -108,15 +107,24 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
               }}
             >
               {menus.map((menu, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleTransition(menu, null)}
-                  className="w-[129px] h-[129px] flex flex-col items-center justify-center gap-2 rounded-xl bg-white/80 backdrop-blur-md shadow hover:scale-105 transition font-medium"
-                >
-                  <Icon path={getIconPath(menu.icon)} size={1.5} />
-                  <span className="text-sm text-center">{menu.name}</span>
-                </button>
-              ))}
+              <button
+                key={idx}
+                onClick={() => {
+                  if (menu.expandable === false) {
+                    // langsung redirect ke route
+                    if (menu.route) {
+                      window.location.href = menu.route;
+                    }
+                  } else {
+                    handleTransition(menu, null);
+                  }
+                }}
+                className="w-[129px] h-[129px] flex flex-col items-center justify-center gap-2 rounded-xl bg-white/80 backdrop-blur-md shadow hover:scale-105 transition font-medium"
+              >
+                <Icon path={getIconPath(menu.icon)} size={1.5} />
+                <span className="text-sm text-center">{menu.name}</span>
+              </button>
+            ))}
             </div>
           )}
 
@@ -135,7 +143,13 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
               {activeMenu.submenus.map((sub, idx) => (
                 <button
                   key={idx}
-                  onClick={() => handleTransition(activeMenu, sub)}
+                  onClick={() => {
+                    if (sub.expandable === false) {
+                      if (sub.route) window.location.href = sub.route;
+                    } else {
+                      handleTransition(activeMenu, sub);
+                    }
+                  }}
                   className="w-[129px] h-[129px] flex flex-col items-center justify-center gap-2 rounded-xl bg-white/80 backdrop-blur-md shadow hover:scale-105 transition font-medium"
                 >
                   <Icon path={getIconPath(sub.icon)} size={1.5} />
@@ -147,6 +161,8 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
 
           {/* Child Submenu */}
           {activeSubmenu && activeSubmenu.children && (
+            // <>
+            // {console.log("Rendering Child Submenu:", activeSubmenu)}
             <div
               className={`grid gap-3 place-content-start transition-all duration-300 ${
                 animating ? "opacity-0 translate-x-6" : "opacity-100 translate-x-0"
@@ -160,15 +176,20 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
               {activeSubmenu.children.map((child, idx) => (
                 <button
                   key={idx}
-                  onClick={() => (window.location.href = child.url || "#")}
+                  onClick={() => {
+                    if (child.expandable == false) {
+                      if (child.route) window.location.href = child.route;
+                    }
+                  }}
                   className="w-[120px] h-[120px] flex flex-col items-center justify-center gap-1 rounded-xl
-                             bg-white/50 backdrop-blur-sm border border-white/30 hover:bg-blue-50 hover:scale-105 transition font-medium text-sm"
+                            bg-white/50 backdrop-blur-sm border border-white/30 hover:bg-blue-50 hover:scale-105 transition font-medium text-sm"
                 >
                   <Icon path={getIconPath(child.icon)} size={1.2} />
                   <span className="text-center truncate">{child.name}</span>
                 </button>
               ))}
             </div>
+            // </>
           )}
         </div>
 
