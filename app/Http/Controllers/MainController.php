@@ -6,6 +6,7 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use App\Models\CommonModel;
 
 class MainController extends Controller
 {
@@ -27,9 +28,12 @@ class MainController extends Controller
     public function index(Request $request)
     {
         $sessionUser = $request->session()->get('DATA_USER');
+        // $resMenu = CommonModel::getMenu();
+        $resUser = CommonModel::getUser();
 
         return Inertia::render('Landing', [
             'sessionUser' => $sessionUser,
+            // 'menus' => $resMenu,
         ]);
     }
 }

@@ -175,4 +175,8 @@ return [
         App\Providers\SecurityServiceProvider::class,
     ],
 
+    'aliases' => [
+        'CommonHelper' => App\Shared\Helpers\CommonHelper::class,
+    ],
+
 ];
