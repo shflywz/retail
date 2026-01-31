@@ -70,7 +70,6 @@ class CommonHelper
                 overflow:auto;
                 color:#1c1e21;
                 word-wrap:break-word;
-                max-width:800px;
             ">
             <div style="font-weight:bold;margin-bottom:8px;color:#007aff;">DEBUG :</div>
             <pre style="margin:0;">$displayQuery</pre>
