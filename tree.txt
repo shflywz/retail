@@ -1,0 +1,235 @@
+📁 ROOT PROJECT (Laravel Standard – TIDAK DIUBAH)
+================================================
+retail/
+├── app/                    # Inti aplikasi (custom architecture di sini)
+├── bootstrap/              # Laravel bootstrap
+├── config/                 # Config global (env-based)
+├── database/               # Migration global (auth, shared)
+├── public/                 # Public entry
+├── resources/              # Frontend (Inertia + React)
+├── routes/                 # HTTP routes global
+├── storage/                # Cache, log, session
+├── tests/                  # Test global
+├── artisan
+├── composer.json
+├── package.json
+├── vite.config.js
+└── README.md
+
+
+🧠 APP LAYER — CORE DOMAIN & APPLICATION
+=======================================
+(app/ = JANTUNG SISTEM)
+
+app/
+├── Auth                            # AUTH = CORE FEATURE (LIBRARY, BUKAN MODULE)
+│   ├── Application                 # Use case / orchestration
+│   │   ├── DTO                     # Data carrier (immutable)
+│   │   │   ├── LoginData.php
+│   │   │   ├── RegisterData.php
+│   │   │   ├── ResetPasswordData.php
+│   │   │   └── VerifyEmailData.php
+│   │   │
+│   │   └── Services                # Auth flow (login, register, logout)
+│   │       ├── LoginService.php
+│   │       ├── RegisterService.php
+│   │       ├── LogoutService.php
+│   │       ├── PasswordResetService.php
+│   │       ├── EmailVerificationService.php
+│   │       └── SessionService.php
+│   │
+│   ├── Domain                      # Aturan inti auth (framework-agnostic)
+│   │   ├── Events                  # Event domain (tanpa listener)
+│   │   │   ├── UserLoggedIn.php
+│   │   │   ├── UserLoggedOut.php
+│   │   │   ├── LoginFailed.php
+│   │   │   ├── PasswordChanged.php
+│   │   │   └── DeviceRegistered.php
+│   │   │
+│   │   └── Security                # Security rules (policy, decision)
+│   │       ├── PasswordPolicy.php
+│   │       ├── LoginRateLimiter.php
+│   │       ├── SuspiciousLoginDetector.php
+│   │       └── SessionProtector.php
+│   │
+│   ├── Infrastructure              # Implementasi teknis (Laravel, Redis, dll)
+│   │   ├── Persistence             # Bridge ke model User
+│   │   │   └── UserAuthRepository.php
+│   │   │
+│   │   ├── Listeners               # Event listener (side-effect)
+│   │   │   ├── LogSuccessfulLogin.php
+│   │   │   ├── LogFailedLogin.php
+│   │   │   ├── RevokeOtherSessions.php
+│   │   │   └── NotifySuspiciousLogin.php
+│   │   │
+│   │   └── Security                # Implementasi security teknis
+│   │       ├── DeviceTracker.php
+│   │       └── CsrfManager.php
+│   │
+│   └── Support                     # Glue layer (adapter, context)
+│       ├── AuthContext.php
+│       ├── AuthConstants.php
+│       └── Guards
+│           └── SessionGuardAdapter.php
+
+
+🌐 HTTP LAYER — DELIVERY ONLY (NO BUSINESS, NO QUERY)
+====================================================
+
+app/Http/
+├── Controllers                     # Terima request, panggil service
+│   ├── Auth
+│   │   ├── AuthenticatedSessionController.php
+│   │   ├── RegisteredUserController.php
+│   │   ├── PasswordResetLinkController.php
+│   │   ├── NewPasswordController.php
+│   │   ├── ConfirmablePasswordController.php
+│   │   ├── EmailVerificationController.php
+│   │   └── LogoutController.php
+│   │
+│   ├── DashboardController.php
+│   └── ProfileController.php
+│
+├── Requests                        # Validation & authorization ringan
+│   ├── Auth
+│   │   ├── LoginRequest.php
+│   │   ├── RegisterRequest.php
+│   │   ├── ForgotPasswordRequest.php
+│   │   ├── ResetPasswordRequest.php
+│   │   └── VerifyEmailRequest.php
+│   │
+│   └── ProfileUpdateRequest.php
+│
+├── Middleware                      # Cross-cutting concern
+│   ├── Authenticate.php
+│   ├── RedirectIfAuthenticated.php
+│   ├── EnforceHttps.php
+│   ├── SecureHeaders.php
+│   ├── DetectSuspiciousLogin.php
+│   ├── ForcePasswordChange.php
+│   └── EnsureEmailVerified.php
+│
+└── Kernel.php
+
+
+🧩 MODULE SYSTEM — VERTICAL SLICE (SELF-CONTAINED)
+=================================================
+
+app/Modules/
+├── Product
+│   ├── Application                 # Use case / transaction boundary
+│   │   ├── Actions
+│   │   │   ├── CreateProduct.php
+│   │   │   ├── UpdateProduct.php
+│   │   │   └── DeleteProduct.php
+│   │   │
+│   │   └── DTO
+│   │       └── ProductData.php
+│   │
+│   ├── Domain                      # Model bisnis murni
+│   │   ├── Entities
+│   │   │   └── Product.php
+│   │   ├── ValueObjects
+│   │   └── Repositories            # Interface (kontrak)
+│   │       └── ProductRepository.php
+│   │
+│   ├── Infrastructure              # Detail teknis (DB, ORM)
+│   │   └── Persistence
+│   │       ├── Models              # Eloquent model (module-only)
+│   │       │   └── ProductModel.php
+│   │       │
+│   │       ├── Repositories         # Implementasi repository
+│   │       │   └── EloquentProductRepository.php
+│   │       │
+│   │       └── Queries              # QUERY KHUSUS MODULE
+│   │           ├── FindProductById.php
+│   │           ├── ListProducts.php
+│   │           └── SearchProducts.php
+│   │
+│   └── Presentation                # HTTP interface module
+│       ├── Controllers
+│       │   └── ProductController.php
+│       └── Requests
+│           ├── StoreProductRequest.php
+│           └── UpdateProductRequest.php
+│
+├── Order        # STRUKTUR IDENTIK DENGAN PRODUCT
+├── Inventory   # STRUKTUR IDENTIK DENGAN PRODUCT
+└── Customer    # STRUKTUR IDENTIK DENGAN PRODUCT
+
+
+👤 GLOBAL MODELS — FOUNDATIONAL (CROSS-CUTTING)
+==============================================
+
+app/Models/
+├── User.php
+├── UserDevice.php
+├── Role.php
+├── Permission.php
+└── AuditLog.php
+
+
+🔐 AUTHORIZATION — CROSS-MODULE POLICY ENGINE
+=============================================
+
+app/Shared/Authorization/
+├── Contracts
+│   └── Authorizable.php
+│
+├── PermissionService.php
+├── RoleResolver.php
+├── PolicyEngine.php
+└── PermissionCache.php
+
+
+🧰 SHARED KERNEL — PURE UTILITY (NO BUSINESS)
+============================================
+
+app/Shared/
+├── Helpers
+│   ├── auth_user.php
+│   ├── auth_id.php
+│   ├── is_admin.php
+│   └── now_utc.php
+│
+├── Security
+│   ├── Hash.php
+│   ├── Encryption.php
+│   └── SecureToken.php
+│
+├── Exceptions
+│   ├── BusinessException.php
+│   ├── AuthorizationException.php
+│   └── SecurityException.php
+│
+├── Traits
+│   ├── UsesUuid.php
+│   └── Auditable.php
+│
+└── ValueObjects
+    ├── Email.php
+    └── Password.php
+
+
+⚙️ PROVIDERS — BOOTSTRAP & BINDING ONLY
+======================================
+
+app/Providers/
+├── AppServiceProvider.php
+├── AuthServiceProvider.php
+├── EventServiceProvider.php
+├── ModuleServiceProvider.php
+└── SecurityServiceProvider.php
+
+
+🛡️ SECURITY BASELINE (HASIL DARI ARSITEKTUR)
+============================================
+
+- Redis-backed session
+- Secure & HttpOnly cookies
+- Session ID regeneration
+- Login rate limiting
+- Device & IP fingerprinting
+- Centralized audit logging
+- HTTPS enforcement
+- CSRF token rotation
