@@ -20,7 +20,7 @@ Route::get('/', [MainController::class, 'authenticationCheck']);
 // | Public Landing
 // |--------------------------------------------------------------------------
 // */
-Route::get('/main', [MainController::class, 'index'])->name('main');
+// Route::get('/main', [MainController::class, 'index'])->name('main');
 
 /*
 |--------------------------------------------------------------------------
@@ -30,10 +30,9 @@ Route::get('/main', [MainController::class, 'index'])->name('main');
 Route::middleware(['auth', 'verified'])->group(function () {
     // 🔹 Arahkan semua area yang sebelumnya ke DashboardController ke MainController
     Route::get('/main', [MainController::class, 'index'])->name('main');
-
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile', [MainController::class, 'profile'])->name('profile');
+    Route::patch('/profile', [MainController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [MainController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

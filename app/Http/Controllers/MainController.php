@@ -108,8 +108,15 @@ class MainController extends Controller
         }
         $groupedMenus = array_values($groupedMenus);
 
-        return Inertia::render('Landing', [
+        return Inertia::render('MainContent', [
             'menus' => $groupedMenus,
+        ]);
+    }
+
+    public function profile()
+    {
+        return view('iframe.app', [
+            'path' => '/profile',
         ]);
     }
 }//END OF CLASS

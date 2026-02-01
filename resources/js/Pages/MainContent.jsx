@@ -1,11 +1,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 
-export default function Landing() {
+export default function MainContent() {
   return (
     <AuthenticatedLayout>
-      <Head title="RetailApp" />
-
       <div className="relative h-[100%] w-screen flex items-center justify-center bg-gradient-to-tr from-blue-50 via-white to-purple-50 overflow-hidden">
 
         {/* Floating logo background glow */}
