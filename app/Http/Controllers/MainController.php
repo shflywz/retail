@@ -115,7 +115,7 @@ class MainController extends Controller
 
     public function profile()
     {
-        return view('iframe.app', [
+        return view('content', [
             'path' => '/profile',
         ]);
     }

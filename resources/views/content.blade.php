@@ -15,7 +15,7 @@
     <!-- 🔑 LOAD CSS GLOBAL -->
     @vite([
         'resources/css/app.css',
-        'resources/js/iframe-app.jsx'
+        'resources/js/content-app.jsx'
     ])
 </head>
 <body class="font-sans antialiased bg-gray-100">

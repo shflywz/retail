@@ -1,10 +1,9 @@
-// IframeApp.jsx
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import Profile from './Pages/Profile'
 import RouteLoadingBar from './Components/RouteLoadingBar'
 
-export default function IframeApp({ initialPath }) {
+export default function LoadContentApp({ initialPath }) {
     const location = useLocation()
 
     return (
