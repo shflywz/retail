@@ -1,4 +1,7 @@
-import React, { useState } from "react"; // wajib untuk useState
+import React, { useState } from "react";
+import PrimaryButton from "@/Components/PrimaryButton";
+import InfoRow from "@/Components/InfoRow";
+import Card from "@/Components/Card";
 
 export default function Profile({ user }) {
   const defaultUser = {
@@ -102,48 +105,5 @@ export default function Profile({ user }) {
         )}
       </main>
     </div>
-  );
-}
-
-/* ---------------- Components ---------------- */
-function Card({ title, children }) {
-  return (
-    <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-md p-6 space-y-4">
-      {title && <h2 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">{title}</h2>}
-      {children}
-    </div>
-  );
-}
-
-function InfoRow({ label, value }) {
-  return (
-    <div className="flex items-center justify-between py-3 border-b border-gray-200 last:border-b-0">
-      <span className="text-sm text-gray-500">{label}</span>
-      <span className="text-sm font-medium text-gray-900 truncate">{value}</span>
-    </div>
-  );
-}
-
-function PrimaryButton({ children, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className="w-full py-3 rounded-xl bg-[#0a66c2] text-white font-semibold shadow-md transition duration-150 transform active:scale-95 hover:bg-[#004182]"
-    >
-      {children}
-    </button>
-  );
-}
-
-function GhostButton({ children, danger, onClick }) {
-  const base = "w-full py-3 rounded-xl font-semibold transition duration-150 transform active:scale-95";
-  const styles = danger
-    ? "text-red-600 bg-red-50 hover:bg-red-100"
-    : "text-gray-700 bg-gray-50 hover:bg-gray-100";
-
-  return (
-    <button onClick={onClick} className={`${base} ${styles}`}>
-      {children}
-    </button>
   );
 }

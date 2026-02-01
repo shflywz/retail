@@ -78,7 +78,7 @@ export default function Login({ status, canResetPassword }) {
                     </div>
 
                     <div className="flex items-center justify-between">
-                        <div className="flex-1" /> {/* placeholder supaya link tetap di kanan */}
+                        <div className="flex-1" />
                         {canResetPassword && (
                             <Link
                                 href={route('password.request')}
