@@ -19,7 +19,6 @@ export default function Profile({ user }) {
     { key: "profile", label: "Profile" },
     { key: "settings", label: "Settings" },
     { key: "reset", label: "Reset Password" },
-    { key: "logout", label: "Logout", danger: true },
   ];
 
   return (
@@ -86,7 +85,6 @@ export default function Profile({ user }) {
 
             <div className="flex flex-col space-y-3 max-w-xs">
               <PrimaryButton>Edit Profile</PrimaryButton>
-              <GhostButton danger>Logout</GhostButton>
             </div>
           </>
         )}

@@ -156,13 +156,6 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                                             >
                                             👤 <span>My Profile</span>
                                     </button>
-
-                                    <button
-                                        onClick={() => loadIframe('/settings')}
-                                        className="flex items-center gap-3 px-5 py-2.5 text-sm hover:bg-gray-100 transition w-full text-left"
-                                        >
-                                        ⚙️ <span>Settings</span>
-                                    </button>
                                 </div>
 
                                 {/* Logout */}

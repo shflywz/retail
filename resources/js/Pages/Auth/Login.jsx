@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import * as mdiIcons from '@mdi/js';
+import { Icon } from '@mdi/react'; // pastikan sudah install @mdi/react
 import Checkbox from '@/Components/Checkbox';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
@@ -13,6 +16,8 @@ export default function Login({ status, canResetPassword }) {
         password: '',
         remember: false,
     });
+
+    const [showPassword, setShowPassword] = useState(false);
 
     const submit = (e) => {
         e.preventDefault();
@@ -37,19 +42,43 @@ export default function Login({ status, canResetPassword }) {
                 <form onSubmit={submit} className="mt-6 space-y-5">
                     <div>
                         <InputLabel value="Email address" />
-                        <TextInput value={data.email} isFocused className="mt-1 block w-full rounded-2xl bg-gray-50/80 px-4 py-3 text-base border border-gray-400 shadow-inner transition-all duration-200 ease-out focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/40" onChange={(e) => setData('email', e.target.value)}/>
+                        <TextInput 
+                            value={data.email} 
+                            isFocused 
+                            className="mt-1 block w-full rounded-2xl bg-gray-50/80 px-4 py-3 text-base border border-gray-400 shadow-inner transition-all duration-200 ease-out focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/40" 
+                            onChange={(e) => setData('email', e.target.value)}
+                            autoComplete="email"
+                        />
                         <InputError message={errors.email} className="mt-2" />
                     </div>
 
-                    <div>
+                    <div className="relative mt-1">
                         <InputLabel value="Password" />
-                        <TextInput type="password" value={data.password} className="mt-1 block w-full rounded-2xl bg-gray-50/80 px-4 py-3 text-base border border-gray-400 shadow-inner transition-all duration-200 ease-out focus:bg-white focus:ring-2 focus:ring-primary/40" onChange={(e) => setData('password', e.target.value)}/>
+                        <div className="relative flex items-center">
+                            <TextInput 
+                                type={showPassword ? 'text' : 'password'} 
+                                value={data.password} 
+                                className="block w-full rounded-2xl bg-gray-50/80 px-4 py-3 pr-12 text-base border border-gray-400 shadow-inner transition-all duration-200 ease-out focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/40" 
+                                onChange={(e) => setData('password', e.target.value)}
+                                autoComplete="current-password"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:opacity-90 opacity-70 transition-opacity duration-200 h-full"
+                            >
+                                <Icon 
+                                    path={showPassword ? mdiIcons.mdiEyeOff : mdiIcons.mdiEye} 
+                                    size={1} 
+                                    color="currentColor"
+                                />
+                            </button>
+                        </div>
                         <InputError message={errors.password} className="mt-2" />
                     </div>
 
                     <div className="flex items-center justify-between">
                         <div className="flex-1" /> {/* placeholder supaya link tetap di kanan */}
-                        
                         {canResetPassword && (
                             <Link
                                 href={route('password.request')}
