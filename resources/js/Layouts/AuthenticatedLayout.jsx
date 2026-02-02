@@ -46,6 +46,22 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
         setIframeSrc(route);
     };
 
+    useEffect(() => {
+        // Paksa history hanya berisi /main
+        window.history.replaceState(null, '', '/main');
+
+        const onPopState = () => {
+        // Kalau user tekan back, paksa tetap di /main
+        window.history.pushState(null, '', '/main');
+        };
+
+        window.addEventListener('popstate', onPopState);
+
+        return () => {
+        window.removeEventListener('popstate', onPopState);
+        };
+    }, []);
+
     return (
         <>
             <Head title="RetailApp" />
@@ -71,10 +87,8 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                             >
                             <Icon path={mdiMenu} size={1} />
                             </button>
-
-                            <Link href="/">
                             <ApplicationLogo className="h-9 w-auto text-blue-600" />
-                            </Link>
+
                         </div>
 
                         {/* Search */}
@@ -182,6 +196,7 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                         {iframeSrc ? (
                             <iframe
                             src={iframeSrc}
+                            sandbox="allow-scripts allow-same-origin"
                             className="w-full h-full flex-1 border-0"
                             title="content-frame"
                             />

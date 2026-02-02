@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 // Controllers
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MainController;
 
 /*
@@ -33,6 +32,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [MainController::class, 'profile'])->name('profile');
     Route::patch('/profile', [MainController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [MainController::class, 'destroy'])->name('profile.destroy');
+
+    // Route::get('/index', [ControlPanelController::class, 'index'])->name('index');
 });
 
 require __DIR__.'/auth.php';
