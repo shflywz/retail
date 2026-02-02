@@ -43,7 +43,7 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
     };
 
     const loadIframe = (route) => {
-        setIframeSrc(route); // route Laravel, misal '/profile'
+        setIframeSrc(route);
     };
 
     return (
@@ -54,7 +54,7 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                 <SidebarMenu
                     isOpen={sidebarOpen}
                     onClose={() => setSidebarOpen(false)}
-                    onNavigate={(component) => setContent(component)} // dynamic content
+                    onNavigate={(route) => setIframeSrc(route)}
                 />
 
                 {/* Main Area */}
@@ -151,7 +151,10 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                                 {/* Menu */}
                                 <div className="py-2">
                                     <button
-                                            onClick={() => loadIframe('/profile')}
+                                            onClick={() => {
+                                                loadIframe('/profile');
+                                                setUserMenuOpen(false);
+                                            }}
                                             className="flex items-center gap-3 px-5 py-2.5 text-sm hover:bg-gray-100 transition w-full text-left"
                                             >
                                             👤 <span>My Profile</span>

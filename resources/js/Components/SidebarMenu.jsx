@@ -3,7 +3,7 @@ import { usePage } from "@inertiajs/react";
 import Icon from "@mdi/react";
 import * as mdiIcons from "@mdi/js";
 
-export default function FuturisticSidebar({ isOpen, onClose }) {
+export default function FuturisticSidebar({ isOpen, onClose, onNavigate }) {
   const { auth, menus } = usePage().props; // menus dari backend
   const user = auth?.user;
 
@@ -110,11 +110,9 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
               <button
                 key={idx}
                 onClick={() => {
-                  if (menu.expandable === false) {
-                    // langsung redirect ke route
-                    if (menu.route) {
-                      window.location.href = menu.route;
-                    }
+                  if (menu.expandable === false && menu.route) {
+                    onNavigate('/' + menu.route);
+                    onClose();
                   } else {
                     handleTransition(menu, null);
                   }
@@ -145,7 +143,8 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
                   key={idx}
                   onClick={() => {
                     if (sub.expandable === false) {
-                      if (sub.route) window.location.href = sub.route;
+                      onNavigate('/' + sub.route);
+                      onClose();
                     } else {
                       handleTransition(activeMenu, sub);
                     }
@@ -161,8 +160,6 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
 
           {/* Child Submenu */}
           {activeSubmenu && activeSubmenu.children && (
-            // <>
-            // {console.log("Rendering Child Submenu:", activeSubmenu)}
             <div
               className={`grid gap-3 place-content-start transition-all duration-300 ${
                 animating ? "opacity-0 translate-x-6" : "opacity-100 translate-x-0"
@@ -178,7 +175,10 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
                   key={idx}
                   onClick={() => {
                     if (child.expandable == false) {
-                      if (child.route) window.location.href = child.route;
+                      if (child.route){
+                        onNavigate('/' + child.route);
+                        onClose();
+                      }
                     }
                   }}
                   className="w-[120px] h-[120px] flex flex-col items-center justify-center gap-1 rounded-xl
@@ -189,7 +189,6 @@ export default function FuturisticSidebar({ isOpen, onClose }) {
                 </button>
               ))}
             </div>
-            // </>
           )}
         </div>
 
