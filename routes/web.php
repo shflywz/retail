@@ -6,6 +6,7 @@ use Inertia\Inertia;
 
 // Controllers
 use App\Http\Controllers\MainController;
+use App\Modules\ControlPanel\Presentation\Controllers\ControlPanelController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,13 +28,13 @@ Route::get('/', [MainController::class, 'authenticationCheck']);
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'verified'])->group(function () {
-    // 🔹 Arahkan semua area yang sebelumnya ke DashboardController ke MainController
     Route::get('/main', [MainController::class, 'index'])->name('main');
     Route::get('/profile', [MainController::class, 'profile'])->name('profile');
     Route::patch('/profile', [MainController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [MainController::class, 'destroy'])->name('profile.destroy');
 
-    // Route::get('/index', [ControlPanelController::class, 'index'])->name('index');
+    // Modules
+    Route::get('/control_panel/index', [ControlPanelController::class, 'control_panel/index'])->name('control_panel/index');
 });
 
 require __DIR__.'/auth.php';

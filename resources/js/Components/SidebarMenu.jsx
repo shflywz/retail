@@ -111,7 +111,7 @@ export default function FuturisticSidebar({ isOpen, onClose, onNavigate }) {
                 key={idx}
                 onClick={() => {
                   if (menu.expandable === false && menu.route) {
-                    onNavigate('/' + menu.route);
+                    onNavigate(menu.route);
                     onClose();
                   } else {
                     handleTransition(menu, null);
@@ -143,7 +143,7 @@ export default function FuturisticSidebar({ isOpen, onClose, onNavigate }) {
                   key={idx}
                   onClick={() => {
                     if (sub.expandable === false) {
-                      onNavigate('/' + sub.route);
+                      onNavigate(sub.route);
                       onClose();
                     } else {
                       handleTransition(activeMenu, sub);
@@ -176,7 +176,7 @@ export default function FuturisticSidebar({ isOpen, onClose, onNavigate }) {
                   onClick={() => {
                     if (child.expandable == false) {
                       if (child.route){
-                        onNavigate('/' + child.route);
+                        onNavigate(child.route);
                         onClose();
                       }
                     }

@@ -23,14 +23,4 @@ class CommonModel
         return CommonHelper::getAll($query, $bindings);
     }
 
-    public static function getUser()
-    {
-        if(Auth::user()->uaid == 1) CommonHelper::enableDebug(true);
-
-        $query = "SELECT * FROM users_app WHERE uaid = ?";
-        $bindings = [1]; 
-
-        return CommonHelper::getAll($query, $bindings);
-    }
-
 }// END OF CLASS
