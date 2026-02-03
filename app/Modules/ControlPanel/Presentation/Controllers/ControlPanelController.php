@@ -14,10 +14,17 @@ use App\Modules\ControlPanel\Presentation\Requests\UpdateControlPanelRequest;
 
 class ControlPanelController extends Controller
 {
-    public function index(ListControlPanels $query)
+    // public function index(ListControlPanels $query)
+    // {
+    //     return Inertia::render('ControlPanel/Index', [
+    //         'items' => $query->handle(),
+    //     ]);
+    // }
+
+    public function index()
     {
-        return Inertia::render('ControlPanel/Index', [
-            'items' => $query->handle(),
+        return view('content', [
+            'path' => 'Modules/ControlPanel/Index',
         ]);
     }
 

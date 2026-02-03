@@ -6,13 +6,7 @@
 
     <title>RetailApp</title>
 
-    <!-- Fonts (opsional, tapi konsisten) -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
     @viteReactRefresh
-
-    <!-- 🔑 LOAD CSS GLOBAL -->
     @vite([
         'resources/css/app.css',
         'resources/js/content-app.jsx'

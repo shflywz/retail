@@ -34,7 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [MainController::class, 'destroy'])->name('profile.destroy');
 
     // Modules
-    Route::get('/control_panel/index', [ControlPanelController::class, 'index'])->name('control_panel/index');
+    Route::get('/{any}', [ControlPanelController::class, 'index'])->where('any', '^(?!api|login|logout).*$');
 });
 
 require __DIR__.'/auth.php';

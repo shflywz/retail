@@ -6,7 +6,7 @@ const el = document.getElementById('iframe-root')
 const initialPath = el.dataset.path
 
 createRoot(el).render(
-    <BrowserRouter>
-        <LoadContentApp initialPath={initialPath} />
-    </BrowserRouter>
+  <BrowserRouter>
+    <LoadContentApp initialPath={initialPath} />
+  </BrowserRouter>
 )
