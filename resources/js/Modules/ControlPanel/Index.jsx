@@ -80,29 +80,44 @@ export default function Index() {
   const [searchRole, setSearchRole] = useState("");
   const [searchStatus, setSearchStatus] = useState("");
 
+  // state filter YANG SUDAH DI APPLY
+  const [appliedSearchID, setAppliedSearchID] = useState("");
+  const [appliedSearchName, setAppliedSearchName] = useState("");
+  const [appliedSearchEmail, setAppliedSearchEmail] = useState("");
+  const [appliedSearchPhone, setAppliedSearchPhone] = useState("");
+  const [appliedSearchRole, setAppliedSearchRole] = useState("");
+  const [appliedSearchStatus, setAppliedSearchStatus] = useState("");
+
   /* Filtered Data (concept tetap: client-side) */
   const data = useMemo(() => {
     return rawData.filter((row) => {
       return (
-        (!searchID || String(row.id).includes(searchID)) &&
-        (!searchName || row.name.toLowerCase().includes(searchName.toLowerCase())) &&
-        (!searchEmail || row.email.toLowerCase().includes(searchEmail.toLowerCase())) &&
-        (!searchPhone || row.phone.includes(searchPhone)) &&
-        (!searchRole || row.role === searchRole) &&
-        (!searchStatus || row.status === searchStatus)
+        (!appliedSearchID || String(row.id).includes(appliedSearchID)) &&
+        (!appliedSearchName || row.name.toLowerCase().includes(appliedSearchName.toLowerCase())) &&
+        (!appliedSearchEmail || row.email.toLowerCase().includes(appliedSearchEmail.toLowerCase())) &&
+        (!appliedSearchPhone || row.phone.includes(appliedSearchPhone)) &&
+        (!appliedSearchRole || row.role === appliedSearchRole) &&
+        (!appliedSearchStatus || row.status === appliedSearchStatus)
       );
     });
   }, [
-    searchID,
-    searchName,
-    searchEmail,
-    searchPhone,
-    searchRole,
-    searchStatus,
+    appliedSearchID,
+    appliedSearchName,
+    appliedSearchEmail,
+    appliedSearchPhone,
+    appliedSearchRole,
+    appliedSearchStatus,
   ]);
 
   /* Actions */
   const handleSearch = () => {
+    setAppliedSearchID(searchID);
+    setAppliedSearchName(searchName);
+    setAppliedSearchEmail(searchEmail);
+    setAppliedSearchPhone(searchPhone);
+    setAppliedSearchRole(searchRole);
+    setAppliedSearchStatus(searchStatus);
+
     setPagination((p) => ({ ...p, pageIndex: 0 }));
   };
 
@@ -124,7 +139,7 @@ export default function Index() {
      Render
   ======================= */
   return (
-    <div className="relative rounded-[28px] bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_30px_80px_rgba(0,0,0,0.08)] overflow-hidden">
+    <div className="relative bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_30px_80px_rgba(0,0,0,0.08)] overflow-hidden">
 
       {/* Search Filters */}
       <div className="max-w-5xl mx-auto mb-4 mt-4">
@@ -141,7 +156,7 @@ export default function Index() {
                   Search Filters
                 </h2>
                 <p className="text-sm text-gray-500">
-                  Refine users based on specific criteria
+                  Refine Control Panel based on specific criteria
                 </p>
               </div>
             </div>
