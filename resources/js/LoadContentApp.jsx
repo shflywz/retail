@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { lazy, Suspense } from 'react'
 import Profile from './Pages/Profile'
 import RouteLoadingBar from './Components/RouteLoadingBar'
+import NotFoundPage from './Pages/NotFoundPage'
 
 // Import semua screens
 const modules = import.meta.glob('./Modules/**/Index.jsx')
@@ -20,6 +21,7 @@ export default function LoadContentApp({ initialPath }) {
   const fileName = initialPath.split('/').pop() + '.jsx'
   const key = Object.keys(modules).find(k => k.endsWith(fileName))
   const LazyScreen = key ? lazy(modules[key]) : null
+  const isModuleNotFound = !key && location.pathname !== '/' && location.pathname !== '/profile'
 
   return (
     <div className="relative min-h-screen bg-[#f3f2ef] overflow-hidden">
@@ -52,7 +54,11 @@ export default function LoadContentApp({ initialPath }) {
             {LazyScreen && <Route path={bootstrapUrl} element={<LazyScreen />} />}
 
             {/* Fallback */}
-            <Route path="*" element={<div>Page not found</div>} />
+            {/* <Route path="*" element={<div>Page not found</div>} /> */}
+            <Route 
+              path="*" 
+              element={<NotFoundPage missingPath={location.pathname} />} 
+            />
           </Routes>
         </Suspense>
       </motion.div>

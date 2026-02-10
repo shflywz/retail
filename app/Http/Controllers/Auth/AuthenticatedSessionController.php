@@ -24,7 +24,12 @@ final class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $loginData = LoginData::fromRequest($request);
-        $this->loginService->login($loginData);
+
+        $result = $this->loginService->login($loginData);
+        if ($result['status'] === 'error') {
+            return back()->with('response', $result);
+        }
+
         return redirect()->intended('/main');
     }
 

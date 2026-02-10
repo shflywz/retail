@@ -72,7 +72,7 @@ export default function Index() {
   });
 
   /* Filters */
-  const [collapse, setCollapse] = useState(false);
+  const [collapse, setCollapse] = useState(true);
   const [searchID, setSearchID] = useState("");
   const [searchName, setSearchName] = useState("");
   const [searchEmail, setSearchEmail] = useState("");

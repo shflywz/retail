@@ -2,6 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* ===== BRAND CORE ===== */
+  --iv-brand-main: #25274D;
+  --iv-brand-soft: #464866;
+  --iv-brand-secondary: #29648A;
+  --iv-brand-accent: #2E9CCA;
+  --iv-brand-muted: #AAABB8;
+
+  /* ===== APP BACKGROUND ===== */
+  --iv-bg-app: #F4F5F7;
+  --iv-bg-surface: #FFFFFF;
+  --iv-bg-surface-muted: #AAABB8;
+  --iv-bg-surface-alt: #464866;
+
+  /* ===== TYPOGRAPHY ===== */
+  --iv-text-header: #25274D;
+  --iv-text-body: #464866;
+  --iv-text-description: #29648A;
+  --iv-text-placeholder: #AAABB8;
+  --iv-text-on-dark: #FFFFFF;
+  --iv-text-link: #2E9CCA;
+
+  /* ===== ACTION / BUTTON ===== */
+  --iv-action-primary: #2E9CCA;
+  --iv-action-primary-hover: #29648A;
+
+  --iv-action-secondary: #29648A;
+  --iv-action-secondary-hover: #25274D;
+
+  --iv-action-accent: #464866;
+  --iv-action-accent-hover: #25274D;
+
+  --iv-action-disabled: #AAABB8;
+  --iv-action-focus-ring: #2E9CCA;
+
+  /* ===== BORDER ===== */
+  --iv-border-base: #E1E3E8;
+  --iv-border-subtle: #AAABB8;
+  --iv-border-strong: #464866;
+
+  /* ===== STATUS ===== */
+  --iv-status-success: #4CAF50;
+  --iv-status-warning: #FFC107;
+  --iv-status-error: #F44336;
+  --iv-status-info: #2E9CCA;
+}
+
+
 @keyframes fb-loading {
     0% {
         transform: translateX(-100%);

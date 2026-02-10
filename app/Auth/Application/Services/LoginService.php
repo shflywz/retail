@@ -23,71 +23,98 @@ final class LoginService
     ) {}
 
     /**
-     * Attempt to login
-     *
-     * @throws RuntimeException with reason of failure
+     * Attempt to login a user.
+     * 
+     * @param LoginData $data
+     * @return array Response ready for flash
      */
-    public function login(LoginData $data): void
+    public function login(LoginData $data): array
     {
         $identifier = $data->identity;
-        $ip = request()->ip();
-        $userAgent = request()->userAgent();
+        $ip         = request()->ip();
+        $userAgent  = request()->userAgent();
 
-        // 🔹 Find user
-        $user = UserModel::where('email', $identifier)->first();
-        $uaid = $user?->uaid ?? 0;
+        // Default response if login fails
+        $response = [
+            'status'  => 'error',
+            'title'   => 'Terjadi Kesalahan!',
+            'message' => 'Email atau password tidak valid.',
+        ];
 
-        $success = false;
-        $reason = null;
-
-        // 🔹 Hit limiter only if user exists
-        if ($user) {
-            try {
-                $this->limiter->hit($identifier, $ip);
-            } catch (RuntimeException $e) {
-                $reason = "Too many login attempts. Please try again later.";
-                $this->logger->log($uaid, $ip, $userAgent, false, $identifier, $reason);
-                throw new RuntimeException($reason);
-            }
-
-            // 🔹 Check password
-            if (!Hash::check($data->password, $user->password_hash)) {
-                $reason = "Invalid password";
-            } else {
-                $success = true;
-            }
-        } else {
-            $reason = "User not found";
+        // 🔹 Hit limiter email+IP
+        try {
+            $this->limiter->hit($identifier, $ip);
+        } catch (RuntimeException $e) {
+            return [
+                'status'  => 'error',
+                'title'   => 'Terjadi Kesalahan !',
+                'message' => 'Terlalu banyak percobaan login, coba lagi nanti.',
+            ];
         }
 
-        // 🔹 Login success
-        if ($success && $user) {
+        // 🔹 Hit global IP limiter
+        try {
+            $this->limiter->hit('GLOBAL_IP', $ip); // pakai 'GLOBAL_IP' sebagai identifier tetap
+        } catch (RuntimeException $e) {
+            return [
+                'status'  => 'error',
+                'title'   => 'Terjadi Kesalahan !',
+                'message' => 'Terlalu banyak percobaan login, coba lagi nanti.',
+            ];
+        }
+
+        // 🔹 Cari user
+        $user = UserModel::where('email', $identifier)->first();
+
+        // 🔹 Check password
+        if ($user && Hash::check($data->password, $user->password_hash)) {
+
             Auth::login($user);
             Session::regenerate();
 
-            // 🔹 Simpan data user di session
+            // 🔹 Simpan session data
             Session::put('DATA_USER', [
-                'uaid' => $user->uaid,
+                'uaid'  => $user->uaid,
                 'email' => $user->email,
             ]);
 
-            // 🔹 Clear limiter
+            // 🔹 Clear limiter email+IP & global IP
             $this->limiter->clear($identifier, $ip);
+            $this->limiter->clear('GLOBAL_IP', $ip);
 
-            // 🔹 Device tracker
-            $this->deviceTracker->registerDevice($uaid, $userAgent, $ip);
+            // 🔹 Device tracking
+            $this->deviceTracker->registerDevice($user->uaid, $userAgent, $ip);
 
-            // 🔹 Revoke other sessions globally
-            $this->sessionManager->revokeAllOtherSessions($uaid);
-            $reason = 'Login Succesfull';
+            // 🔹 Revoke other sessions
+            $this->sessionManager->revokeAllOtherSessions($user->uaid, Session::getId());
+
+            // 🔹 Log successful login
+            $this->logger->log(
+                $user->uaid,
+                $ip,
+                $userAgent,
+                true,
+                $identifier,
+                'Login successful'
+            );
+
+            return [
+                'status'  => 'success',
+                'title'   => 'Berhasil!',
+                'message' => 'Login berhasil.',
+            ];
         }
 
-        // 🔹 Log attempt
-        $this->logger->log($uaid, $ip, $userAgent, $success, $identifier, $reason);
+        // 🔹 Log failed attempt
+        $this->logger->log(
+            ($user->uaid ?? 0),
+            $ip,
+            $userAgent,
+            false,
+            $identifier,
+            'Invalid credentials'
+        );
 
-        // 🔹 Throw exception if failed
-        if (!$success) {
-            throw new RuntimeException($reason);
-        }
+        return $response;
     }
 }

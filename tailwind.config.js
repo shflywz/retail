@@ -10,29 +10,71 @@ export default {
         './resources/**/*.js',
         './resources/js/**/*.jsx',
     ],
-
+    darkMode: ['class', '[data-theme="dark"]'],
     theme: {
         extend: {
+            fontFamily: {
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+            },
             colors: {
-                primary: {
-                    DEFAULT: '#1877F2',
+                /* ============ BRAND CORE ============ */
+                brand: {
+                    DEFAULT: 'var(--iv-brand-main)',
+                    soft: 'var(--iv-brand-soft)',
+                    secondary: 'var(--iv-brand-secondary)',
+                    accent: 'var(--iv-brand-accent)',
+                    muted: 'var(--iv-brand-muted)',
                 },
-                background: '#F5F7FA',
-                surface: '#FFFFFF',
-                text: {
-                    primary: '#111827',
-                    secondary: '#6B7280',
+
+                /* ============ APP BACKGROUND ============ */
+                app: {
+                    bg: 'var(--iv-bg-app)',
+                    surface: 'var(--iv-bg-surface)',
+                    muted: 'var(--iv-bg-surface-muted)',
+                    alt: 'var(--iv-bg-surface-alt)',
                 },
-            },
-            borderRadius: {
-                xl: '14px',
-                '2xl': '18px',
-            },
-            boxShadow: {
-                ios: '0 12px 32px rgba(0,0,0,0.08)',
-                iosSoft: '0 6px 16px rgba(0,0,0,0.05)',
+
+                /* ============ TYPOGRAPHY ============ */
+                font: {
+                    header: 'var(--iv-text-header)',
+                    body: 'var(--iv-text-body)',
+                    desc: 'var(--iv-text-description)',
+                    placeholder: 'var(--iv-text-placeholder)',
+                    inverse: 'var(--iv-text-on-dark)',
+                    link: 'var(--iv-text-link)',
+                },
+
+                /* ============ ACTION / BUTTON ============ */
+                action: {
+                    primary: 'var(--iv-action-primary)',
+                    primaryHover: 'var(--iv-action-primary-hover)',
+
+                    secondary: 'var(--iv-action-secondary)',
+                    secondaryHover: 'var(--iv-action-secondary-hover)',
+
+                    accent: 'var(--iv-action-accent)',
+                    accentHover: 'var(--iv-action-accent-hover)',
+
+                    disabled: 'var(--iv-action-disabled)',
+                    focus: 'var(--iv-action-focus-ring)',
+                },
+
+                /* ============ BORDER ============ */
+                border: {
+                    DEFAULT: 'var(--iv-border-base)',
+                    subtle: 'var(--iv-border-subtle)',
+                    strong: 'var(--iv-border-strong)',
+                },
+
+                /* ============ STATUS ============ */
+                status: {
+                    success: 'var(--iv-status-success)',
+                    warning: 'var(--iv-status-warning)',
+                    error: 'var(--iv-status-error)',
+                    info: 'var(--iv-status-info)',
+                },
             },
         },
     },
-    plugins: [],
+    plugins: [forms],
 };

@@ -12,22 +12,19 @@ export default function GuestLayout({ children }) {
         }
     }, [auth]);
 
-    // 👉 optional: cegah render UI login saat redirect
     if (auth?.user) {
         return null;
     }
 
-    // multiple circles for background animation
     const circles = [
-        { size: 400, color: 'bg-blue-400/25', top: '-100px', left: '-100px', duration: 25 },
-        { size: 500, color: 'bg-indigo-400/25', bottom: '-150px', right: '-150px', duration: 28 },
-        { size: 300, color: 'bg-purple-400/30', top: '150px', right: '-50px', duration: 22 },
-        { size: 350, color: 'bg-pink-400/30', bottom: '100px', left: '-60px', duration: 30 },
+        { size: 400, color: 'bg-rose-100', top: '-100px', left: '-100px', duration: 25 },
+        { size: 500, color: 'bg-purple-200', bottom: '-150px', right: '-150px', duration: 28 },
+        { size: 300, color: 'bg-purple-100', top: '150px', right: '-50px', duration: 22 },
+        { size: 350, color: 'bg-rose-200', bottom: '100px', left: '-60px', duration: 30 },
     ];
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#F6F8FC] via-[#F2F5FB] to-[#EEF2FF] flex items-center justify-center px-4">
-            {/* background + UI kamu 그대로 */}
             <div className="pointer-events-none absolute inset-0">
                 {circles.map((circle, idx) => (
                     <motion.div
@@ -60,15 +57,15 @@ export default function GuestLayout({ children }) {
                 <div className="hidden md:flex flex-col justify-center gap-6">
                     <Link href="/" className="flex items-center gap-3 mb-6">
                         <ApplicationLogo className="h-16 w-16 text-primary" />
-                        <span className="text-3xl font-extrabold text-primary">Retail App</span>
+                        <span className="text-3xl font-extrabold text-font-header">Retail App</span>
                     </Link>
 
-                    <h1 className="text-5xl font-extrabold tracking-tight text-gray-900 leading-snug">
-                        Smarter retail, <br /> beautifully simple
+                    <h1 className="text-5xl font-extrabold tracking-tight text-font-header leading-snug">
+                         Retail Cerdas, <br /> Terasa Sederhana
                     </h1>
 
-                    <p className="mt-2 max-w-lg text-lg text-gray-600">
-                        Manage inventory, sales, and analytics with clarity.
+                    <p className="mt-2 max-w-lg text-lg text-font-placeholder">
+                        Kelola stok, penjualan, dan laporan dengan lebih mudah.
                     </p>
                 </div>
 

@@ -29,22 +29,22 @@ final class LoginRateLimiter
      */
     public function hit(string $identifier, string $ip): void
     {
-        $key = $this->key($identifier, $ip);
-
-        // Increment hit count
-        $attempts = (int) Redis::incr($key);
-
-        // Set TTL jika key baru atau tidak punya TTL
-        if (Redis::ttl($key) === -1) {
-            Redis::expire($key, $this->decaySeconds);
+        // Key per email+IP
+        $keyEmail = $this->key($identifier, $ip);
+        $attempts = (int) Redis::incr($keyEmail);
+        if (Redis::ttl($keyEmail) === -1) Redis::expire($keyEmail, $this->decaySeconds);
+        if ($attempts > $this->maxAttempts) {
+            $ttl = Redis::ttl($keyEmail);
+            throw new RuntimeException("Too many login attempts for this email. Try again after {$ttl}s");
         }
 
-        // Throw exception jika melebihi limit
-        if ($attempts > $this->maxAttempts) {
-            $ttl = Redis::ttl($key);
-            throw new RuntimeException(
-                "Too many login attempts. Please try again after {$ttl} seconds."
-            );
+        // Key global per IP
+        $keyIp = "login_attempt_ip:" . md5($ip);
+        $ipAttempts = (int) Redis::incr($keyIp);
+        if (Redis::ttl($keyIp) === -1) Redis::expire($keyIp, $this->decaySeconds);
+        if ($ipAttempts > ($this->maxAttempts * 5)) { // contoh: global 5x email limit
+            $ttl = Redis::ttl($keyIp);
+            throw new RuntimeException("Too many login attempts from this IP. Try again after {$ttl}s");
         }
     }
 
@@ -54,6 +54,7 @@ final class LoginRateLimiter
     public function clear(string $identifier, string $ip): void
     {
         Redis::del($this->key($identifier, $ip));
+        Redis::del("login_attempt_ip:" . md5($ip));
     }
 
     /**
