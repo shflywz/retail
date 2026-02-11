@@ -15,6 +15,7 @@ class SeedRun extends Command
         'hello_admin' => \Database\Seeders\UsersAppSeeder::class,
         'master_country' => \Database\Seeders\CountrySeeder::class,
         'master_country_detail' => \Database\Seeders\DetailCountrySeeder::class,
+        'master_country_island' => \Database\Seeders\IslandCountrySeeder::class,
     ];
 
     public function handle()
