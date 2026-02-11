@@ -1,10 +1,11 @@
+import ApplicationLogo from '@/Components/ApplicationLogo';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 
 export default function MainContent() {
   return (
     <AuthenticatedLayout>
-      <div className="relative h-[100%] w-screen flex items-center justify-center bg-gradient-to-tr from-blue-50 via-white to-purple-50 overflow-hidden">
+      <div className="relative h-[100%] w-screen flex items-center justify-center bg-app-bg overflow-hidden">
 
         {/* Floating logo background glow */}
         <div className="absolute w-[400px] h-[400px] bg-purple-200/20 rounded-full blur-3xl animate-pulse-slow -top-20 -left-32"></div>
@@ -14,22 +15,18 @@ export default function MainContent() {
         <div className="relative flex flex-col items-center space-y-6 sm:space-y-8">
           
           {/* Logo with smooth scale animation */}
-          <div className="w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 relative animate-scale-in">
-            <img 
-              src="/images/company-logo.png"
-              alt="Company Logo"
-              className="w-full h-full object-cover rounded-3xl shadow-2xl ring-1 ring-white/30"
-            />
+          <div className="w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 animate-scale-in">
+            <ApplicationLogo className="w-full h-full object-contain rounded-3xl shadow-2xl ring-1 ring-white/30" />
           </div>
 
           {/* Company Name */}
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-wide animate-fade-in">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-font-header tracking-wide animate-fade-in">
             RetailApp Corp
           </h1>
 
           {/* Tagline */}
-          <p className="text-gray-600 sm:text-lg italic text-center max-w-md animate-fade-in-delay">
-            1234 Market Street, City, Country — Transforming retail experiences
+          <p className="text-font-placeholder sm:text-lg italic text-center max-w-md animate-fade-in-delay">
+            Jl. Soekarno Hatta 13, Kelurahan Testing Kecamatan Testing, Kota Bandung 40222
           </p>
 
         </div>
