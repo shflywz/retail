@@ -25,7 +25,6 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
         .slice(0, 2)
         .toUpperCase();
 
-    // close dropdown when click outside
     useEffect(() => {
         const handleClickOutside = (e) => {
         if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -47,11 +46,9 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
     };
 
     useEffect(() => {
-        // Paksa history hanya berisi /main
         window.history.replaceState(null, '', '/main');
 
         const onPopState = () => {
-        // Kalau user tekan back, paksa tetap di /main
         window.history.pushState(null, '', '/main');
         };
 
@@ -66,7 +63,6 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
         <>
             <Head title="RetailApp" />
             <div className="min-h-screen bg-gray-50 text-gray-900 flex">
-                {/* Sidebar */}
                 <SidebarMenu
                     isOpen={sidebarOpen}
                     onClose={() => setSidebarOpen(false)}
@@ -76,10 +72,9 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                 {/* Main Area */}
                 <div className="flex-1 flex flex-col">
                     {/* Navbar */}
-                    <nav className="bg-blue-200/90 backdrop-blur-sm shadow-sm border-b border-gray-200 sticky top-0 z-30">
+                    <nav className="bg-brand backdrop-blur-sm shadow-sm border-b border-gray-200 sticky top-0 z-30">
                     <div className="px-4 sm:px-6 lg:px-8">
                         <div className="flex h-16 items-center justify-between gap-4">
-                        {/* Left */}
                         <div className="flex items-center gap-3 shrink-0">
                             <button
                             onClick={() => setSidebarOpen(true)}
@@ -87,7 +82,7 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                             >
                             <Icon path={mdiMenu} size={1} />
                             </button>
-                            <ApplicationLogo className="h-9 w-auto text-blue-600" />
+                            <ApplicationLogo className="h-6 w-auto text-blue-600" />
 
                         </div>
 

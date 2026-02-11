@@ -56,7 +56,7 @@ export default function GuestLayout({ children }) {
             <div className="relative w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                 <div className="hidden md:flex flex-col justify-center gap-6">
                     <Link href="/" className="flex items-center gap-3 mb-6">
-                        <ApplicationLogo className="h-16 w-16 text-primary" />
+                        <ApplicationLogo className="h-10 w-auto text-primary" />
                         <span className="text-3xl font-extrabold text-font-header">Retail App</span>
                     </Link>
 

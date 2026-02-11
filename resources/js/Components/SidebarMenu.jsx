@@ -1,3 +1,4 @@
+import ApplicationLogo from '@/Components/ApplicationLogo';
 import { useState, useEffect } from "react";
 import { usePage } from "@inertiajs/react";
 import Icon from "@mdi/react";
@@ -79,8 +80,8 @@ export default function FuturisticSidebar({ isOpen, onClose, onNavigate }) {
               </button>
             )}
 
-            <div className="h-7 w-7 rounded-full bg-blue-100 flex items-center justify-center">
-              <Icon path={mdiIcons.mdiAccountCircleOutline} size={2} className="text-blue-600" />
+            <div className="h-8 w-8 p-1 rounded-full flex items-center justify-center border-2 border-subtle">
+              <ApplicationLogo />
             </div>
 
             <button
