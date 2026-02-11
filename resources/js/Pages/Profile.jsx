@@ -2,35 +2,43 @@ import React, { useState } from "react";
 import PrimaryButton from "@/Components/PrimaryButton";
 import InfoRow from "@/Components/InfoRow";
 import Card from "@/Components/Card";
+import Icon from "@mdi/react";
+import * as mdiIcons from "@mdi/js";
 
 export default function Profile({ user }) {
   const defaultUser = {
-    name: "shflywz",
+    name: "Dian Hadiyansah",
     title: "Fullstack Developer",
-    location: "Jakarta, Indonesia",
-    email: "user@example.com",
+    location: "Kota Bandung, Indonesia",
     username: "@shflywz",
     memberSince: "January 2024",
-    initials: "SF",
-    coverColor: "from-[#0a66c2] via-[#0d5db8] to-[#0a66c2]",
+    coverColor: "bg-brand",
   };
 
-  const userProfile = { ...defaultUser, ...user };
+  const userProfile = { ...defaultUser, ...user.profile };
   const [activeTab, setActiveTab] = useState("profile");
 
   const menuItems = [
-    { key: "profile", label: "Profile" },
-    { key: "settings", label: "Settings" },
+    { key: "profile", label: "Profil" },
+    { key: "settings", label: "Pengaturan" },
     { key: "reset", label: "Reset Password" },
   ];
+
+  const getInitials = (name = '') =>
+        name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
 
   return (
     <div className="flex h-screen bg-gray-100">
       {/* ----- Sidebar ----- */}
       <aside className="w-64 bg-white shadow-md flex flex-col p-6 sticky top-0 h-screen">
         <div className="flex flex-col items-center mb-8">
-          <div className="w-20 h-20 rounded-full bg-[#0a66c2] text-white flex items-center justify-center text-3xl font-bold">
-            {userProfile.initials}
+          <div className="w-20 h-20 rounded-full bg-brand text-white flex items-center justify-center text-3xl font-bold">
+            {userProfile.avatar ? <img src={userProfile.avatar} alt={userProfile.email} className="w-full h-full object-cover" /> : getInitials(userProfile.email)}
           </div>
           <h2 className="mt-4 text-lg font-semibold text-gray-900">{userProfile.name}</h2>
           <p className="text-sm text-gray-500">{userProfile.title}</p>
@@ -43,7 +51,7 @@ export default function Profile({ user }) {
               onClick={() => setActiveTab(item.key)}
               className={`w-full text-left px-4 py-2 rounded-lg transition
                 ${item.danger ? "text-red-600 hover:bg-red-50" : ""}
-                ${activeTab === item.key ? "bg-[#0a66c2] text-white" : "text-gray-700 hover:bg-gray-100"}`}
+                ${activeTab === item.key ? "bg-brand text-white" : "text-gray-700 hover:bg-gray-100"}`}
             >
               {item.label}
             </button>
@@ -58,8 +66,8 @@ export default function Profile({ user }) {
           <div className={`h-40 w-full bg-gradient-to-r ${userProfile.coverColor}`} />
           <div className="absolute left-1/2 -translate-x-1/2 -bottom-16 flex flex-col items-center">
             <div className="w-32 h-32 rounded-full bg-white p-1 shadow-xl">
-              <div className="w-full h-full rounded-full bg-[#0a66c2] text-white flex items-center justify-center text-4xl font-bold tracking-wide">
-                {userProfile.initials}
+              <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center text-4xl font-bold tracking-wide">
+                {userProfile.avatar ? <img src={userProfile.avatar} alt={userProfile.email} className="w-full h-full object-cover" /> : getInitials(userProfile.email)}
               </div>
             </div>
             <div className="mt-4 text-center">

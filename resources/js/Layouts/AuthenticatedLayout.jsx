@@ -120,8 +120,8 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                                 className="group flex items-center gap-3 px-1 py-1 rounded-full bg-app-bg transition focus:outline-none"
                             >
                                 <div className="relative w-7 h-7">
-                                <div className="w-full h-full rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold overflow-hidden">
-                                    {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" /> : getInitials(user.name)}
+                                <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center font-semibold overflow-hidden">
+                                    {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" /> : getInitials(user.email)}
                                 </div>
                                 </div>
 
@@ -143,8 +143,8 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                                 {/* Header */}
                                 <div className="px-5 py-4 bg-white">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">
-                                            {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-full" /> : getInitials(user.name)}
+                                        <div className="w-12 h-12 rounded-full bg-brand text-white flex items-center justify-center font-semibold">
+                                            {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-full" /> : getInitials(user.email)}
                                         </div>
                                         <div className="min-w-0">
                                             <p className="text-sm font-semibold text-font-header truncate">{user.email}</p>

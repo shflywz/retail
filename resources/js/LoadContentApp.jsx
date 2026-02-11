@@ -8,10 +8,10 @@ import NotFoundPage from './Pages/NotFoundPage'
 // Import semua screens
 const modules = import.meta.glob('./Modules/**/Index.jsx')
 
-export default function LoadContentApp({ initialPath }) {
+export default function LoadContentApp({ initialPath, data }) {
   const location = useLocation()
 
-  const normalizedPathname = location.pathname.replace(/_/g, '') // fix underscore
+  const normalizedPathname = location.pathname.replace(/_/g, '')
   const bootstrapUrl = '/' + initialPath
     .replace('Modules/', '')
     .split('/')
@@ -40,7 +40,7 @@ export default function LoadContentApp({ initialPath }) {
             <Route path="/" element={<Navigate to={bootstrapUrl} replace />} />
 
             {/* Profile statis */}
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile" element={<Profile user={data} />} />
 
             {/* Redirect dari underscore URL ke normalized URL */}
             {location.pathname.includes('_') && (

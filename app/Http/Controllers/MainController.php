@@ -117,6 +117,9 @@ class MainController extends Controller
     {
         return view('content', [
             'path' => '/profile',
+            'data' => [
+                'profile' => auth()->user()
+            ],
         ]);
     }
 }//END OF CLASS

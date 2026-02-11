@@ -13,6 +13,6 @@
     ])
 </head>
 <body class="font-sans antialiased bg-gray-100">
-    <div id="iframe-root" data-path="{{ $path }}"></div>
+    <div id="iframe-root" data-path="{{ $path }}" data-data='@json($data ?? null)'></div>
 </body>
 </html>
