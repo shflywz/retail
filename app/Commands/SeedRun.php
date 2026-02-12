@@ -21,6 +21,9 @@ class SeedRun extends Command
         'master_religion' => \Database\Seeders\MasterReligionSeeder::class,
         'master_marriage' => \Database\Seeders\MasterMariageSeeder::class,
         'master_family_relationship' => \Database\Seeders\MasterFamilyRelationshipSeeder::class,
+        'master_bank' => \Database\Seeders\MasterBankSeeder::class,
+        'master_level' => \Database\Seeders\MasterLevelSeeder::class,
+        'master_position' => \Database\Seeders\MasterPositionSeeder::class,
     ];
 
     public function handle()

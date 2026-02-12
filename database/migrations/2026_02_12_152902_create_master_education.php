@@ -24,6 +24,8 @@ return new class extends Migration
             $table->timestamp('updated_time')->nullable();
 
             $table->index(['name', 'is_active']);
+
+            $table->foreign('mcid')->references('mcid')->on('master_country')->restrictOnDelete();
         });
     }
 

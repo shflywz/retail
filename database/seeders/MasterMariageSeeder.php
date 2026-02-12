@@ -13,20 +13,15 @@ class MasterMariageSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('master_marriage')->insert([
-            ['name'=>'Single','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Married','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Divorced','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Widowed','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Separated','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Domestic Partnership','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Civil Union','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Cohabiting','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Engaged','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Annulled','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Unknown','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Prefer not to say','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-            ['name'=>'Other','is_active'=>true,'created_by'=>1,'created_time'=>now()],
-        ]);
+        $data = ['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati'];
+        DB::table('master_marriage')->insert(
+            array_map(fn($v)=>[
+                'mcid' =>105,
+                'name'=>$v,
+                'is_active'=>true,
+                'created_by'=>1,
+                'created_time'=>now()
+            ],$data)
+        );
     }
 }

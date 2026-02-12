@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('master_family_relationship', function (Blueprint $table) {
             $table->unsignedInteger('mfrid')->autoIncrement();
             $table->primary('mfrid');
+            $table->unsignedInteger('mcid');
             $table->string('name');
             $table->boolean('is_active')->default(true);
             $table->unsignedInteger('created_by')->nullable();
@@ -23,6 +24,8 @@ return new class extends Migration
             $table->timestamp('updated_time')->nullable();
 
             $table->index(['name', 'is_active']);
+
+            $table->foreign('mcid')->references('mcid')->on('master_country')->restrictOnDelete();
         });
     }
 
