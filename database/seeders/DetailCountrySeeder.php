@@ -55,7 +55,7 @@ class DetailCountrySeeder extends Seeder
                     switch ($level) {
                         case 1:
                             DB::table('master_region')->insert([
-                                'mcid' => 1,
+                                'mcid' => 105,
                                 'mrid' => $parts[0], // string, jangan cast int
                                 'name' => $nama,
                                 'is_active' => true,

@@ -16,6 +16,11 @@ class SeedRun extends Command
         'master_country' => \Database\Seeders\CountrySeeder::class,
         'master_country_detail' => \Database\Seeders\DetailCountrySeeder::class,
         'master_country_island' => \Database\Seeders\IslandCountrySeeder::class,
+        'master_education' => \Database\Seeders\MasterEducationSeeder::class,
+        'master_job' => \Database\Seeders\MasterJobSeeder::class,
+        'master_religion' => \Database\Seeders\MasterReligionSeeder::class,
+        'master_marriage' => \Database\Seeders\MasterMariageSeeder::class,
+        'master_family_relationship' => \Database\Seeders\MasterFamilyRelationshipSeeder::class,
     ];
 
     public function handle()
