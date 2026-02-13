@@ -16,12 +16,13 @@ export default function Profile({ user }) {
   };
 
   const userProfile = { ...defaultUser, ...user.profile };
-  const [activeTab, setActiveTab] = useState("profile");
+  const [activeTab, setActiveTab] = useState("biodata");
 
   const menuItems = [
-    { key: "profile", label: "Profil" },
-    { key: "settings", label: "Pengaturan" },
-    { key: "reset", label: "Reset Password" },
+    { key: "biodata", label: "Biodata" },
+    { key: "family", label: "Informasi Keluarga" },
+    { key: "education", label: "Riwayat Pendidikan" },
+    { key: "work", label: "Deskripsi Pekerjaan" },
   ];
 
   const getInitials = (name = '') =>
@@ -80,7 +81,7 @@ export default function Profile({ user }) {
         </div>
 
         {/* Conditional Content */}
-        {activeTab === "profile" && (
+        {activeTab === "biodata" && (
           <>
             <Card title="About">
               <p className="text-sm text-gray-700 leading-relaxed">
@@ -100,15 +101,21 @@ export default function Profile({ user }) {
           </>
         )}
 
-        {activeTab === "settings" && (
+        {activeTab === "family" && (
           <Card title="Settings">
-            <p className="text-gray-700">Settings content goes here...</p>
+            <p className="text-gray-700">Informasi Keluarga</p>
           </Card>
         )}
 
-        {activeTab === "reset" && (
+        {activeTab === "education" && (
           <Card title="Reset Password">
-            <p className="text-gray-700">Reset password form or instructions...</p>
+            <p className="text-gray-700">Riwayat Pendidikan</p>
+          </Card>
+        )}
+
+        {activeTab === "work" && (
+          <Card title="Reset Password">
+            <p className="text-gray-700">Deskripsi Pekerjaan</p>
           </Card>
         )}
       </main>
