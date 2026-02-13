@@ -18,6 +18,7 @@ export default function Profile({ user }) {
   const coverInputRef = useRef(null);
 
   const [cropModal, setCropModal] = useState(false);
+  const [cropType, setCropType] = useState(null); // avatar | cover
   const [imageSrc, setImageSrc] = useState(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -44,6 +45,7 @@ export default function Profile({ user }) {
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    setCropType("avatar");
     setImageSrc(URL.createObjectURL(file));
     setCropModal(true);
     e.target.value = null;
@@ -51,7 +53,10 @@ export default function Profile({ user }) {
 
   const handleCoverChange = (e) => {
     const file = e.target.files[0];
-    if (file) setCoverPreview(URL.createObjectURL(file));
+    if (!file) return;
+    setCropType("cover");
+    setImageSrc(URL.createObjectURL(file));
+    setCropModal(true);
     e.target.value = null;
   };
 
@@ -96,8 +101,16 @@ export default function Profile({ user }) {
 
   const applyCrop = async () => {
     const cropped = await getCroppedImg();
-    setAvatarPreview(cropped);
+
+    if (cropType === "avatar") {
+      setAvatarPreview(cropped);
+    } else {
+      setCoverPreview(cropped);
+    }
+
     setCropModal(false);
+    setZoom(1);
+    setCrop({ x: 0, y: 0 });
   };
 
   useEffect(() => {
@@ -141,11 +154,12 @@ export default function Profile({ user }) {
             <button
               key={item.key}
               onClick={() => setActiveTab(item.key)}
-              className={`w-full text-left px-4 py-2 rounded-lg transition ${
-                activeTab === item.key
-                  ? "bg-brand text-white"
-                  : "text-gray-700 hover:bg-gray-100"
-              }`}
+              className={`w-full text-left px-4 py-2 rounded-lg transition
+                ${
+                  activeTab === item.key
+                    ? "bg-brand text-white"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`}
             >
               {item.label}
             </button>
@@ -155,24 +169,25 @@ export default function Profile({ user }) {
 
       {/* Main */}
       <main className="flex-1 overflow-y-auto h-screen p-6 space-y-6">
+        {/* Cover + Avatar */}
         <div className="relative overflow-hidden rounded-2xl shadow-md">
-          <div className="relative">
+          <div className="relative aspect-[3/1] w-full">
             {coverPreview ? (
-              <img src={coverPreview} className="h-40 w-full object-cover" />
+              <img src={coverPreview} className="absolute inset-0 w-full h-full object-cover" />
             ) : (
-              <div
-                className={`h-40 w-full bg-gradient-to-r ${userProfile.coverColor}`}
-              />
+              <div className={`absolute inset-0 bg-gradient-to-r ${userProfile.coverColor}`} />
             )}
 
             <button
               onClick={pickCover}
-              className="absolute top-3 right-3 bg-white/60 hover:bg-white/90 backdrop-blur shadow rounded-full p-2 transition opacity-70 hover:opacity-100"
+              className="absolute top-3 right-3 bg-white/60 hover:bg-white/90 backdrop-blur
+                         shadow rounded-full p-2 transition opacity-70 hover:opacity-100"
             >
               <Icon path={mdiIcons.mdiPencil} size={0.8} />
             </button>
           </div>
 
+          {/* avatar besar */}
           <div className="absolute left-1/2 -translate-x-1/2 -bottom-16 flex flex-col items-center">
             <div className="relative w-32 h-32 rounded-full bg-white p-1 shadow-xl group">
               <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center text-4xl font-bold overflow-hidden">
@@ -188,7 +203,8 @@ export default function Profile({ user }) {
 
               <button
                 onClick={pickAvatar}
-                className="absolute bottom-1 right-1 bg-white/70 backdrop-blur rounded-full p-2 shadow opacity-70 group-hover:opacity-100 transition"
+                className="absolute bottom-1 right-1 bg-white/70 backdrop-blur rounded-full p-2 shadow
+                           opacity-70 group-hover:opacity-100 transition"
               >
                 <Icon path={mdiIcons.mdiPencil} size={0.7} />
               </button>
@@ -210,6 +226,7 @@ export default function Profile({ user }) {
           <div className="h-20" />
         </div>
 
+        {/* Tabs */}
         {activeTab === "biodata" && (
           <>
             <Card title="About">
@@ -249,25 +266,11 @@ export default function Profile({ user }) {
           </Card>
         )}
 
-        {/* hidden inputs */}
-        <input
-          type="file"
-          accept="image/*"
-          ref={avatarInputRef}
-          className="hidden"
-          onChange={handleAvatarChange}
-        />
-
-        <input
-          type="file"
-          accept="image/*"
-          ref={coverInputRef}
-          className="hidden"
-          onChange={handleCoverChange}
-        />
+        <input type="file" accept="image/*" ref={avatarInputRef} className="hidden" onChange={handleAvatarChange} />
+        <input type="file" accept="image/*" ref={coverInputRef} className="hidden" onChange={handleCoverChange} />
       </main>
 
-      {/* MODAL CROPPER */}
+      {/* Crop Modal */}
       {cropModal && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-[420px]">
@@ -276,8 +279,8 @@ export default function Profile({ user }) {
                 image={imageSrc}
                 crop={crop}
                 zoom={zoom}
-                aspect={1}
-                cropShape="round"
+                aspect={cropType === "avatar" ? 1 : 3}
+                cropShape={cropType === "avatar" ? "round" : "rect"}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
                 onCropComplete={onCropComplete}
