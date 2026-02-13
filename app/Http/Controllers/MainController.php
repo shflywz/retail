@@ -10,9 +10,13 @@ use App\Models\CommonModel;
 
 class MainController extends Controller
 {
-    /**
-     * Redirect user dari root
-     */
+    protected CommonModel $common_model;
+
+    public function __construct()
+    {
+        $this->common_model = new CommonModel();
+    }
+
     public function authenticationCheck(): RedirectResponse
     {
         if (Auth::check()) {
@@ -24,7 +28,7 @@ class MainController extends Controller
 
     public function index(Request $request)
     {
-        $resMenu = CommonModel::getMenus();
+        $resMenu = $this->common_model->getMenus();
 
         $groupedMenus = [];
 
@@ -115,10 +119,14 @@ class MainController extends Controller
 
     public function profile()
     {
+        $auth = auth()->user();
+        $idUser = $auth->uaid;
+        $resBiodata = $this->common_model->getUserProfile($idUser);
+        
         return view('content', [
             'path' => '/profile',
             'data' => [
-                'profile' => auth()->user()
+                'profile' => $resBiodata[0]
             ],
         ]);
     }

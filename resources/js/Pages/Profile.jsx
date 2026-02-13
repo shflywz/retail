@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import PrimaryButton from "@/Components/PrimaryButton";
 import InfoRow from "@/Components/InfoRow";
 import Card from "@/Components/Card";
@@ -6,17 +6,15 @@ import Icon from "@mdi/react";
 import * as mdiIcons from "@mdi/js";
 
 export default function Profile({ user }) {
-  const defaultUser = {
-    name: "Dian Hadiyansah",
-    title: "Fullstack Developer",
-    location: "Kota Bandung, Indonesia",
-    username: "@shflywz",
-    memberSince: "January 2024",
-    coverColor: "bg-brand",
-  };
+  const defaultUser = { coverColor: "bg-brand" };
+  const userProfile = { ...defaultUser, ...(user?.profile || {}) };
 
-  const userProfile = { ...defaultUser, ...user.profile };
   const [activeTab, setActiveTab] = useState("biodata");
+  const [avatarPreview, setAvatarPreview] = useState(null);
+  const [coverPreview, setCoverPreview] = useState(null);
+
+  const avatarInputRef = useRef(null);
+  const coverInputRef = useRef(null);
 
   const menuItems = [
     { key: "biodata", label: "Biodata" },
@@ -25,24 +23,57 @@ export default function Profile({ user }) {
     { key: "work", label: "Deskripsi Pekerjaan" },
   ];
 
-  const getInitials = (name = '') =>
-        name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
+  const getInitials = (name = "") =>
+    name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+
+  const pickAvatar = () => avatarInputRef.current.click();
+  const pickCover = () => coverInputRef.current.click();
+
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (file) setAvatarPreview(URL.createObjectURL(file));
+    e.target.value = null;
+  };
+
+  const handleCoverChange = (e) => {
+    const file = e.target.files[0];
+    if (file) setCoverPreview(URL.createObjectURL(file));
+    e.target.value = null;
+  };
 
   return (
     <div className="flex h-screen bg-gray-100">
-      {/* ----- Sidebar ----- */}
+      {/* Sidebar */}
       <aside className="w-64 bg-white shadow-md flex flex-col p-6 sticky top-0 h-screen">
         <div className="flex flex-col items-center mb-8">
-          <div className="w-20 h-20 rounded-full bg-brand text-white flex items-center justify-center text-3xl font-bold">
-            {userProfile.avatar ? <img src={userProfile.avatar} alt={userProfile.email} className="w-full h-full object-cover" /> : getInitials(userProfile.email)}
+          <div className="relative w-20 h-20 group">
+            <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center text-3xl font-bold overflow-hidden">
+              {avatarPreview || userProfile.foto_profil ? (
+                <img
+                  src={avatarPreview || userProfile.foto_profil}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                getInitials(userProfile.email)
+              )}
+            </div>
           </div>
-          <h2 className="mt-4 text-lg font-semibold text-gray-900">{userProfile.name}</h2>
-          <p className="text-sm text-gray-500">{userProfile.title}</p>
+
+          <h2 className="mt-4 text-lg font-semibold text-gray-900">
+            {(userProfile.gelar_depan ?? "") +
+              " " +
+              userProfile.nama_lengkap +
+              " " +
+              (userProfile.gelar_belakang ?? "")}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {userProfile.title ?? "jabatan"}
+          </p>
         </div>
 
         <nav className="flex flex-col space-y-2">
@@ -51,8 +82,11 @@ export default function Profile({ user }) {
               key={item.key}
               onClick={() => setActiveTab(item.key)}
               className={`w-full text-left px-4 py-2 rounded-lg transition
-                ${item.danger ? "text-red-600 hover:bg-red-50" : ""}
-                ${activeTab === item.key ? "bg-brand text-white" : "text-gray-700 hover:bg-gray-100"}`}
+                ${
+                  activeTab === item.key
+                    ? "bg-brand text-white"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`}
             >
               {item.label}
             </button>
@@ -60,32 +94,77 @@ export default function Profile({ user }) {
         </nav>
       </aside>
 
-      {/* ----- Main Content ----- */}
+      {/* Main */}
       <main className="flex-1 overflow-y-auto h-screen p-6 space-y-6">
         {/* Cover + Avatar */}
         <div className="relative overflow-hidden rounded-2xl shadow-md">
-          <div className={`h-40 w-full bg-gradient-to-r ${userProfile.coverColor}`} />
+          <div className="relative">
+            {coverPreview ? (
+              <img
+                src={coverPreview}
+                className="h-40 w-full object-cover"
+              />
+            ) : (
+              <div
+                className={`h-40 w-full bg-gradient-to-r ${userProfile.coverColor}`}
+              />
+            )}
+
+            <button
+              onClick={pickCover}
+              className="absolute top-3 right-3 bg-white/60 hover:bg-white/90 backdrop-blur
+                         shadow rounded-full p-2 transition opacity-70 hover:opacity-100"
+            >
+              <Icon path={mdiIcons.mdiPencil} size={0.8} />
+            </button>
+          </div>
+
+          {/* avatar besar */}
           <div className="absolute left-1/2 -translate-x-1/2 -bottom-16 flex flex-col items-center">
-            <div className="w-32 h-32 rounded-full bg-white p-1 shadow-xl">
-              <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center text-4xl font-bold tracking-wide">
-                {userProfile.avatar ? <img src={userProfile.avatar} alt={userProfile.email} className="w-full h-full object-cover" /> : getInitials(userProfile.email)}
+            <div className="relative w-32 h-32 rounded-full bg-white p-1 shadow-xl group">
+              <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center text-4xl font-bold overflow-hidden">
+                {avatarPreview || userProfile.foto_profil ? (
+                  <img
+                    src={avatarPreview || userProfile.foto_profil}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  getInitials(userProfile.email)
+                )}
               </div>
+
+              <button
+                onClick={pickAvatar}
+                className="absolute bottom-1 right-1 bg-white/70 backdrop-blur rounded-full p-2 shadow
+                           opacity-70 group-hover:opacity-100 transition"
+              >
+                <Icon path={mdiIcons.mdiPencil} size={0.7} />
+              </button>
             </div>
+
             <div className="mt-4 text-center">
-              <h1 className="text-2xl font-semibold text-gray-900">{userProfile.name}</h1>
-              <p className="text-sm text-gray-600">{userProfile.title}</p>
-              <p className="text-xs text-gray-400 mt-1">{userProfile.location}</p>
+              <h1 className="text-2xl font-semibold text-gray-900">
+                {userProfile.nama_lengkap}
+              </h1>
+              <p className="text-sm text-gray-600">
+                {userProfile.title ?? "jabatan"}
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                {userProfile.tempat_lahir}
+              </p>
             </div>
           </div>
+
           <div className="h-20" />
         </div>
 
-        {/* Conditional Content */}
+        {/* Tabs */}
         {activeTab === "biodata" && (
           <>
             <Card title="About">
               <p className="text-sm text-gray-700 leading-relaxed">
-                Passionate full-stack developer focused on building clean, scalable, and high-quality web applications.
+                Passionate full-stack developer focused on building clean,
+                scalable, and high-quality web applications.
               </p>
             </Card>
 
@@ -118,6 +197,23 @@ export default function Profile({ user }) {
             <p className="text-gray-700">Deskripsi Pekerjaan</p>
           </Card>
         )}
+
+        {/* hidden inputs */}
+        <input
+          type="file"
+          accept="image/*"
+          ref={avatarInputRef}
+          className="hidden"
+          onChange={handleAvatarChange}
+        />
+
+        <input
+          type="file"
+          accept="image/*"
+          ref={coverInputRef}
+          className="hidden"
+          onChange={handleCoverChange}
+        />
       </main>
     </div>
   );
