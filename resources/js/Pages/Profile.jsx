@@ -1,4 +1,5 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import Cropper from "react-easy-crop";
 import PrimaryButton from "@/Components/PrimaryButton";
 import InfoRow from "@/Components/InfoRow";
 import Card from "@/Components/Card";
@@ -15,6 +16,12 @@ export default function Profile({ user }) {
 
   const avatarInputRef = useRef(null);
   const coverInputRef = useRef(null);
+
+  const [cropModal, setCropModal] = useState(false);
+  const [imageSrc, setImageSrc] = useState(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
 
   const menuItems = [
     { key: "biodata", label: "Biodata" },
@@ -36,7 +43,9 @@ export default function Profile({ user }) {
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
-    if (file) setAvatarPreview(URL.createObjectURL(file));
+    if (!file) return;
+    setImageSrc(URL.createObjectURL(file));
+    setCropModal(true);
     e.target.value = null;
   };
 
@@ -45,6 +54,57 @@ export default function Profile({ user }) {
     if (file) setCoverPreview(URL.createObjectURL(file));
     e.target.value = null;
   };
+
+  const onCropComplete = (_, croppedPixels) => {
+    setCroppedAreaPixels(croppedPixels);
+  };
+
+  const createImage = (url) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.addEventListener("load", () => resolve(img));
+      img.addEventListener("error", reject);
+      img.src = url;
+    });
+
+  const getCroppedImg = async () => {
+    const image = await createImage(imageSrc);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = croppedAreaPixels.width;
+    canvas.height = croppedAreaPixels.height;
+
+    ctx.drawImage(
+      image,
+      croppedAreaPixels.x,
+      croppedAreaPixels.y,
+      croppedAreaPixels.width,
+      croppedAreaPixels.height,
+      0,
+      0,
+      croppedAreaPixels.width,
+      croppedAreaPixels.height
+    );
+
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        resolve(URL.createObjectURL(blob));
+      }, "image/jpeg");
+    });
+  };
+
+  const applyCrop = async () => {
+    const cropped = await getCroppedImg();
+    setAvatarPreview(cropped);
+    setCropModal(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (imageSrc) URL.revokeObjectURL(imageSrc);
+    };
+  }, [imageSrc]);
 
   return (
     <div className="flex h-screen bg-gray-100">
@@ -81,12 +141,11 @@ export default function Profile({ user }) {
             <button
               key={item.key}
               onClick={() => setActiveTab(item.key)}
-              className={`w-full text-left px-4 py-2 rounded-lg transition
-                ${
-                  activeTab === item.key
-                    ? "bg-brand text-white"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
+              className={`w-full text-left px-4 py-2 rounded-lg transition ${
+                activeTab === item.key
+                  ? "bg-brand text-white"
+                  : "text-gray-700 hover:bg-gray-100"
+              }`}
             >
               {item.label}
             </button>
@@ -96,14 +155,10 @@ export default function Profile({ user }) {
 
       {/* Main */}
       <main className="flex-1 overflow-y-auto h-screen p-6 space-y-6">
-        {/* Cover + Avatar */}
         <div className="relative overflow-hidden rounded-2xl shadow-md">
           <div className="relative">
             {coverPreview ? (
-              <img
-                src={coverPreview}
-                className="h-40 w-full object-cover"
-              />
+              <img src={coverPreview} className="h-40 w-full object-cover" />
             ) : (
               <div
                 className={`h-40 w-full bg-gradient-to-r ${userProfile.coverColor}`}
@@ -112,14 +167,12 @@ export default function Profile({ user }) {
 
             <button
               onClick={pickCover}
-              className="absolute top-3 right-3 bg-white/60 hover:bg-white/90 backdrop-blur
-                         shadow rounded-full p-2 transition opacity-70 hover:opacity-100"
+              className="absolute top-3 right-3 bg-white/60 hover:bg-white/90 backdrop-blur shadow rounded-full p-2 transition opacity-70 hover:opacity-100"
             >
               <Icon path={mdiIcons.mdiPencil} size={0.8} />
             </button>
           </div>
 
-          {/* avatar besar */}
           <div className="absolute left-1/2 -translate-x-1/2 -bottom-16 flex flex-col items-center">
             <div className="relative w-32 h-32 rounded-full bg-white p-1 shadow-xl group">
               <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center text-4xl font-bold overflow-hidden">
@@ -135,8 +188,7 @@ export default function Profile({ user }) {
 
               <button
                 onClick={pickAvatar}
-                className="absolute bottom-1 right-1 bg-white/70 backdrop-blur rounded-full p-2 shadow
-                           opacity-70 group-hover:opacity-100 transition"
+                className="absolute bottom-1 right-1 bg-white/70 backdrop-blur rounded-full p-2 shadow opacity-70 group-hover:opacity-100 transition"
               >
                 <Icon path={mdiIcons.mdiPencil} size={0.7} />
               </button>
@@ -158,7 +210,6 @@ export default function Profile({ user }) {
           <div className="h-20" />
         </div>
 
-        {/* Tabs */}
         {activeTab === "biodata" && (
           <>
             <Card title="About">
@@ -215,6 +266,54 @@ export default function Profile({ user }) {
           onChange={handleCoverChange}
         />
       </main>
+
+      {/* MODAL CROPPER */}
+      {cropModal && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-[420px]">
+            <div className="relative w-full h-72">
+              <Cropper
+                image={imageSrc}
+                crop={crop}
+                zoom={zoom}
+                aspect={1}
+                cropShape="round"
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={onCropComplete}
+              />
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <input
+                type="range"
+                min={1}
+                max={3}
+                step={0.1}
+                value={zoom}
+                onChange={(e) => setZoom(e.target.value)}
+                className="w-full"
+              />
+
+              <div className="flex gap-3 justify-end">
+                <button
+                  onClick={() => setCropModal(false)}
+                  className="px-4 py-2 rounded-lg bg-gray-200"
+                >
+                  Batal
+                </button>
+
+                <button
+                  onClick={applyCrop}
+                  className="px-4 py-2 rounded-lg bg-brand text-white"
+                >
+                  Simpan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
