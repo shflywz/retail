@@ -31,13 +31,7 @@ export default function Profile({ user }) {
     { key: "work", label: "Deskripsi Pekerjaan" },
   ];
 
-  const getInitials = (name = "") =>
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
+  const getInitials = (name = "") =>name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 
   const pickAvatar = () => avatarInputRef.current.click();
   const pickCover = () => coverInputRef.current.click();
@@ -94,30 +88,65 @@ export default function Profile({ user }) {
 
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
-        resolve(URL.createObjectURL(blob));
+        if (!blob) return resolve(null);
+
+        const file = new File([blob], `${cropType}.jpg`, {
+          type: "image/jpeg",
+        });
+
+        resolve(file);
       }, "image/jpeg");
     });
   };
 
   const applyCrop = async () => {
-    const cropped = await getCroppedImg();
+    if (!croppedAreaPixels) return;
 
-    if (cropType === "avatar") {
-      setAvatarPreview(cropped);
-    } else {
-      setCoverPreview(cropped);
+    const file = await getCroppedImg();
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append(cropType, file);
+
+    try {
+      await fetch("/profile/avatar", {
+        method: "POST",
+        body: formData, 
+        credentials: "include",
+        headers: {
+          "X-CSRF-TOKEN": window.parent.document.querySelector('meta[name="isovatechRetail"]')?.content,
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+
+      const previewURL = URL.createObjectURL(file);
+
+      if (cropType === "avatar") {
+        if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+        setAvatarPreview(previewURL);
+      } else {
+        if (coverPreview) URL.revokeObjectURL(coverPreview);
+        setCoverPreview(previewURL);
+      }
+
+      setCropModal(false);
+      setZoom(1);
+      setCrop({ x: 0, y: 0 });
+
+    } catch (error) {
+      console.error("Upload error:", error);
+      alert("Upload gagal");
     }
-
-    setCropModal(false);
-    setZoom(1);
-    setCrop({ x: 0, y: 0 });
   };
 
   useEffect(() => {
     return () => {
       if (imageSrc) URL.revokeObjectURL(imageSrc);
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+      if (coverPreview) URL.revokeObjectURL(coverPreview);
     };
-  }, [imageSrc]);
+  }, [imageSrc, avatarPreview, coverPreview]);
 
   return (
     <div className="flex h-screen bg-gray-100">
@@ -172,11 +201,20 @@ export default function Profile({ user }) {
         {/* Cover + Avatar */}
         <div className="relative overflow-hidden rounded-2xl shadow-md">
           <div className="relative aspect-[3/1] w-full">
-            {coverPreview ? (
+            {coverPreview || userProfile.foto_sampul ? (
+                <img
+                  src={coverPreview || userProfile.foto_sampul}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              ) : (
+                <div className={`absolute inset-0 bg-gradient-to-r ${userProfile.coverColor}`} />
+              )}
+          
+            {/* {coverPreview ? (
               <img src={coverPreview} className="absolute inset-0 w-full h-full object-cover" />
             ) : (
               <div className={`absolute inset-0 bg-gradient-to-r ${userProfile.coverColor}`} />
-            )}
+            )} */}
 
             <button
               onClick={pickCover}

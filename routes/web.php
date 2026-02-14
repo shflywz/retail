@@ -30,6 +30,7 @@ Route::get('/', [MainController::class, 'authenticationCheck']);
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/main', [MainController::class, 'index'])->name('main');
     Route::get('/profile', [MainController::class, 'profile'])->name('profile');
+    Route::post('/profile/avatar', [MainController::class, 'uploadAvatar'])->name('profile.avatar');
     Route::patch('/profile', [MainController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [MainController::class, 'destroy'])->name('profile.destroy');
 

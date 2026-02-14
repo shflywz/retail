@@ -7,6 +7,9 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\CommonModel;
+use App\Models\UsersBiodata;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class MainController extends Controller
 {
@@ -122,12 +125,74 @@ class MainController extends Controller
         $auth = auth()->user();
         $idUser = $auth->uaid;
         $resBiodata = $this->common_model->getUserProfile($idUser);
-        
+
+        $profile = $resBiodata[0];
+
+        if (!empty($profile->foto_profil)) {
+            $profile->foto_profil = asset(ltrim($profile->foto_profil, '/'));
+        }
+        if (!empty($profile->foto_sampul)) {
+            $profile->foto_sampul = asset(ltrim($profile->foto_sampul, '/'));
+        }
         return view('content', [
             'path' => '/profile',
             'data' => [
-                'profile' => $resBiodata[0]
+                'profile' => $profile
             ],
         ]);
+    }
+
+    public function uploadAvatar(Request $request)
+    {
+        $user = Auth::user();
+        $uaid = $user->uaid;
+
+        // Ambil biodata user
+        $biodata = UsersBiodata::firstOrCreate(
+            ['uaid' => $uaid],
+            ['created_by' => $uaid]
+        );
+
+        // Validasi input
+        $request->validate([
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'cover'  => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
+        ]);
+
+        $updated = false;
+
+        // Upload avatar
+        if ($request->hasFile('avatar')) {
+            $avatarFile = $request->file('avatar');
+            $avatarName = 'avatars_' . $uaid . '.jpg';
+            $avatarPath = $avatarFile->storeAs('avatars', $avatarName, 'public');
+            $biodata->avatar_url = Storage::url($avatarPath);
+            $updated = true;
+        }
+
+        // Upload cover/banner
+        if ($request->hasFile('cover')) {
+            $coverFile = $request->file('cover');
+            $coverName = 'cover_' . $uaid . '.jpg';
+            $coverPath = $coverFile->storeAs('covers', $coverName, 'public');
+            $biodata->banner_url = Storage::url($coverPath);
+            $updated = true;
+        }
+
+        if ($updated) {
+            $biodata->updated_by = $uaid;
+            $biodata->save();
+
+            return response()->json([
+                'success' => true,
+                'avatar' => $biodata->avatar_url ?? null,
+                'banner' => $biodata->banner_url ?? null,
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Tidak ada file yang diupload.',
+        ], 400);
     }
 }//END OF CLASS
