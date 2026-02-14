@@ -147,7 +147,7 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                                             {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-full" /> : getInitials(user.email)}
                                         </div>
                                         <div className="min-w-0">
-                                            <p className="text-sm font-semibold text-font-header truncate">{user.email}</p>
+                                            <p className="text-sm font-semibold text-font-header truncate">{(user.biodata.title_prefix ?? '')+ ' ' +user.biodata.fullname+' '+(user.biodata.title_suffix ?? '')}</p>
                                             <p className="text-xs text-gray-500 text-font-body truncate">{user.email}</p>
                                         </div>
                                     </div>

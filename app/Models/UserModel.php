@@ -36,4 +36,10 @@ class UserModel extends Authenticatable implements MustVerifyEmail
     {
         return $this->password_hash;
     }
-}
+
+    public function biodata()
+    {
+        return $this->hasOne(UsersBiodata::class, 'uaid', 'uaid');
+    }
+
+}//END OF CLASS

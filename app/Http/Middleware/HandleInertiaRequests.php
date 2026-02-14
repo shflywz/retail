@@ -31,7 +31,7 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user()?->load('biodata'),
             ],
             'flash' => [
                 'response' => fn () => $request->session()->get('response'),

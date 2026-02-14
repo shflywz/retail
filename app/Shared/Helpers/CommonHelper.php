@@ -110,4 +110,4 @@ class CommonHelper
         $result = DB::select($query, $bindings);
         return $result[0] ?? null;
     }
-}
+}//END OF CLASS

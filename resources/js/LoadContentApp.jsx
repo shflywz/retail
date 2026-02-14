@@ -136,11 +136,10 @@ export default function LoadContentApp({ initialPath, data }) {
   )
 }
 
-// Wrapper untuk mendeteksi loading module
 function ModuleWrapper({ children, setLoading }) {
   useEffect(() => {
     setLoading(true)
-    const timer = setTimeout(() => setLoading(false), 300) // delay minimal agar progress terlihat
+    const timer = setTimeout(() => setLoading(false), 300)
     return () => clearTimeout(timer)
   }, [setLoading])
 

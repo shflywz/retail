@@ -35,4 +35,13 @@ class CommonModel
 
         return $this->helper->getAll($query, [$idUser]);
     }
+
+    public function getFullname($idUser)
+    {
+        // if(optional(Auth::user())->uaid == 1) $this->helper->enableDebug(true);
+
+        $query = "SELECT COALESCE(title_prefix, null) || ' ' || COALESCE(fullname, null) || ' ' || COALESCE(title_suffix, null) AS nama_lengkap FROM users_biodata WHERE uaid = ?";
+
+        return $this->helper->getOne($query, [$idUser]);
+    }
 }
