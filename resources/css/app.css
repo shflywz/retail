@@ -62,3 +62,49 @@
 .animate-fb-loading {
     animation: fb-loading 0.8s cubic-bezier(0.2, 0, 0.2, 1) infinite;
 }
+
+@layer components {
+
+  .form-underline {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--iv-border-base);
+    border-radius: 0;
+
+    width: 100%;
+    padding: 8px 0;
+    font-size: 0.875rem;
+    color: var(--iv-text-body);
+
+    outline: none;
+    box-shadow: none;
+
+    transition: border-color .2s, border-width .2s;
+  }
+
+  /* paksa hilangkan semua border sisi lain di semua state */
+  .form-underline,
+  .form-underline:hover,
+  .form-underline:focus,
+  .form-underline:active,
+  .form-underline:focus-visible {
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .form-underline:focus {
+    border-bottom: 2px solid var(--iv-action-focus-ring);
+  }
+
+  .form-underline::placeholder {
+    color: var(--iv-text-placeholder);
+  }
+
+}
