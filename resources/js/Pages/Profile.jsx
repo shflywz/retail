@@ -5,6 +5,7 @@ import InfoRow from "@/Components/InfoRow";
 import Card from "@/Components/Card";
 import Icon from "@mdi/react";
 import * as mdiIcons from "@mdi/js";
+import CustomSelect from "@/Components/CustomSelect";
 
 export default function Profile({ user }) {
   const defaultUser = { coverColor: "bg-brand" };
@@ -23,6 +24,15 @@ export default function Profile({ user }) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+
+  const roleOptions = [
+    { value: "user", label: "User" },
+    { value: "admin", label: "Admin" },
+    { value: "manager", label: "Manager" },
+  ];
+
+  // state
+  const [role, setRole] = useState({ value: "user", label: "User" });
 
   const menuItems = [
     { key: "biodata", label: "Biodata" },
@@ -139,7 +149,7 @@ export default function Profile({ user }) {
       alert("Upload gagal");
     }
   };
-
+  
   useEffect(() => {
     return () => {
       if (imageSrc) URL.revokeObjectURL(imageSrc);
@@ -281,138 +291,138 @@ export default function Profile({ user }) {
         )} */}
 
         {activeTab === "biodata" && (
-  <div className="space-y-6">
+          <div className="space-y-6">
 
-    {/* ABOUT */}
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-      <h3 className="text-sm font-semibold text-gray-800 mb-4">
-        About
-      </h3>
+            {/* ABOUT */}
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+              <h3 className="text-sm font-semibold text-gray-800 mb-4">
+                About
+              </h3>
 
-      <textarea
-        rows={4}
-        defaultValue="Passionate full-stack developer focused on building clean, scalable, and high-quality web applications."
-        className="form-underline"
-      />
-    </div>
-
-
-
-    {/* PROFILE */}
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-      <h3 className="text-sm font-semibold text-gray-800 mb-6">
-        Profile Information
-      </h3>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        <div className="form-field">
-          <label className="form-label">Email</label>
-          <input
-            type="email"
-            defaultValue={userProfile.email}
-            className="form-underline"
-          />
-        </div>
-
-        <div className="form-field">
-          <label className="form-label">Username</label>
-          <input
-            type="text"
-            defaultValue={userProfile.username}
-            className="form-underline"
-          />
-        </div>
-
-        <div className="form-field">
-          <label className="form-label">Full Name</label>
-          <input
-            type="text"
-            defaultValue={userProfile.nama_lengkap}
-            className="form-underline"
-          />
-        </div>
-
-        <div className="form-field">
-          <label className="form-label">Birth Place</label>
-          <input
-            type="text"
-            defaultValue={userProfile.tempat_lahir}
-            className="form-underline"
-          />
-        </div>
-
-        <div className="form-field">
-          <label className="form-label">Role</label>
-          <select className="form-underline">
-            <option>User</option>
-            <option>Admin</option>
-            <option>Manager</option>
-          </select>
-        </div>
-
-        <div className="form-field">
-          <label className="form-label">Member Since</label>
-          <input
-            type="date"
-            defaultValue={userProfile.memberSince}
-            className="form-underline"
-          />
-        </div>
-
-      </div>
+              <textarea
+                rows={4}
+                defaultValue="Passionate full-stack developer focused on building clean, scalable, and high-quality web applications."
+                className="form-underline"
+              />
+            </div>
 
 
-      {/* CHECKBOX */}
-      <div className="mt-8">
-        <label className="form-label mb-3 block">
-          Preferences
-        </label>
 
-        <div className="flex flex-wrap gap-6 text-sm">
+            {/* PROFILE */}
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+              <h3 className="text-sm font-semibold text-gray-800 mb-6">
+                Profile Information
+              </h3>
 
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
-            Email Notification
-          </label>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
-            Show Profile Publicly
-          </label>
+                <div className="form-field">
+                  <label className="form-label">Email</label>
+                  <input
+                    type="email"
+                    defaultValue={userProfile.email}
+                    className="form-underline"
+                  />
+                </div>
 
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
-            Enable 2FA
-          </label>
+                <div className="form-field">
+                  <label className="form-label">Username</label>
+                  <input
+                    type="text"
+                    defaultValue={userProfile.username}
+                    className="form-underline"
+                  />
+                </div>
 
-        </div>
-      </div>
+                <div className="form-field">
+                  <label className="form-label">Full Name</label>
+                  <input
+                    type="text"
+                    defaultValue={userProfile.nama_lengkap}
+                    className="form-underline"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Birth Place</label>
+                  <input
+                    type="text"
+                    defaultValue={userProfile.tempat_lahir}
+                    className="form-underline"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Role</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Role"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Member Since</label>
+                  <input
+                    type="date"
+                    defaultValue={userProfile.memberSince}
+                    className="form-underline"
+                  />
+                </div>
+
+              </div>
 
 
-      {/* ACTION */}
-      <div className="mt-10 flex justify-end gap-3">
+              {/* CHECKBOX */}
+              <div className="mt-8">
+                <label className="form-label mb-3 block">
+                  Preferences
+                </label>
 
-        <button
-          type="button"
-          className="px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-600 hover:bg-gray-100 transition"
-        >
-          Cancel
-        </button>
+                <div className="flex flex-wrap gap-6 text-sm">
 
-        <button
-          type="submit"
-          className="px-6 py-2.5 rounded-xl bg-[var(--iv-action-primary)] text-white text-sm font-semibold shadow-sm hover:shadow transition active:scale-95"
-        >
-          Save Changes
-        </button>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
+                    Email Notification
+                  </label>
 
-      </div>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
+                    Show Profile Publicly
+                  </label>
 
-    </div>
-  </div>
-)}
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
+                    Enable 2FA
+                  </label>
 
+                </div>
+              </div>
+
+
+              {/* ACTION */}
+              <div className="mt-10 flex justify-end gap-3">
+
+                <button
+                  type="button"
+                  className="px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-600 hover:bg-gray-100 transition"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-[var(--iv-action-primary)] text-white text-sm font-semibold shadow-sm hover:shadow transition active:scale-95"
+                >
+                  Save Changes
+                </button>
+
+              </div>
+
+            </div>
+          </div>
+        )}
 
         {activeTab === "family" && (
           <Card title="Settings">

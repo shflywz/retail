@@ -107,4 +107,20 @@
     color: var(--iv-text-placeholder);
   }
 
+  .react-select__control {
+    @apply border-b border-[var(--iv-border-base)] bg-transparent rounded-none px-0 py-2 text-sm text-[var(--iv-text-body)];
+  }
+
+  .react-select__control--is-focused {
+    @apply border-b-2 border-[var(--iv-action-focus-ring)] ring-0;
+  }
+
+  .react-select__menu {
+    @apply text-sm;
+  }
+
+  .react-select__single-value {
+    @apply text-[var(--iv-text-body)];
+  }
+
 }
