@@ -160,7 +160,8 @@ class CommonHelper
 
         return [
             'path' => $path,
-            'url'  => Storage::disk($disk)->url($path)
+            // 'url'  => Storage::disk($disk)->url($path)
+            'url' => '/storage/' . $path
         ];
     }
 
