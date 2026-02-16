@@ -3,6 +3,9 @@
 namespace App\Shared\Helpers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class CommonHelper
 {
@@ -109,5 +112,69 @@ class CommonHelper
 
         $result = DB::select($query, $bindings);
         return $result[0] ?? null;
+    }
+
+    public static function compressAndSave(
+        $file,
+        string $folder,
+        string $filename = null,
+        int $maxWidth = 1024,
+        int $quality = 75,
+        string $format = 'jpg',
+        string $disk = 'public'
+    ) {
+        if (!$file) return null;
+
+        if (!str_starts_with($file->getMimeType(), 'image/')) {
+            throw new \Exception('File bukan gambar valid');
+        }
+
+        if (!$filename) {
+            $filename = uniqid('img_');
+        }
+
+        $filename = pathinfo($filename, PATHINFO_FILENAME) . '.' . $format;
+
+        Storage::disk($disk)->makeDirectory($folder);
+
+        if (Storage::disk($disk)->exists("$folder/$filename")) {
+            $filename = pathinfo($filename, PATHINFO_FILENAME)
+                . '_' . time() . '.' . $format;
+        }
+
+        $manager = new ImageManager(new Driver());
+
+        $image = $manager->read($file);
+
+        // resize proporsional
+        if ($image->width() > $maxWidth) {
+            $image = $image->scale(width: $maxWidth);
+        }
+
+        // encode sesuai format
+        $encoded = $image->encodeByExtension($format, quality: $quality);
+
+        $path = "$folder/$filename";
+
+        Storage::disk($disk)->put($path, (string) $encoded);
+
+        return [
+            'path' => $path,
+            'url'  => Storage::disk($disk)->url($path)
+        ];
+    }
+
+    /**
+     * Hapus file jika ada
+     */
+    public static function deleteIfExists(?string $url, string $disk = 'public')
+    {
+        if (!$url) return;
+
+        $path = str_replace('/storage/', '', $url);
+
+        if (Storage::disk($disk)->exists($path)) {
+            Storage::disk($disk)->delete($path);
+        }
     }
 }//END OF CLASS

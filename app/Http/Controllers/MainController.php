@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use CommonHelper;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -13,11 +14,13 @@ use Illuminate\Support\Facades\Log;
 
 class MainController extends Controller
 {
+    protected CommonHelper $helper;
     protected CommonModel $common_model;
 
     public function __construct()
     {
         $this->common_model = new CommonModel();
+        $this->helper = new CommonHelper();
     }
 
     public function authenticationCheck(): RedirectResponse
@@ -147,13 +150,11 @@ class MainController extends Controller
         $user = Auth::user();
         $uaid = $user->uaid;
 
-        // Ambil biodata user
         $biodata = UsersBiodata::firstOrCreate(
             ['uaid' => $uaid],
             ['created_by' => $uaid]
         );
 
-        // Validasi input
         $request->validate([
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
             'cover'  => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
@@ -161,21 +162,37 @@ class MainController extends Controller
 
         $updated = false;
 
-        // Upload avatar
+        // ================= AVATAR =================
         if ($request->hasFile('avatar')) {
-            $avatarFile = $request->file('avatar');
-            $avatarName = 'avatars_' . $uaid . '.jpg';
-            $avatarPath = $avatarFile->storeAs('avatars', $avatarName, 'public');
-            $biodata->avatar_url = Storage::url($avatarPath);
+
+            $this->helper->deleteIfExists($biodata->avatar_url);
+
+            $res = $this->helper->compressAndSave(
+                file: $request->file('avatar'),
+                folder: 'avatars',
+                filename: "avatar_$uaid",
+                maxWidth: 512,
+                quality: 70
+            );
+
+            $biodata->avatar_url = $res['url'];
             $updated = true;
         }
 
-        // Upload cover/banner
+        // ================= COVER =================
         if ($request->hasFile('cover')) {
-            $coverFile = $request->file('cover');
-            $coverName = 'cover_' . $uaid . '.jpg';
-            $coverPath = $coverFile->storeAs('covers', $coverName, 'public');
-            $biodata->banner_url = Storage::url($coverPath);
+
+            $this->helper->deleteIfExists($biodata->banner_url);
+
+            $res = $this->helper->compressAndSave(
+                file: $request->file('cover'),
+                folder: 'covers',
+                filename: "cover_$uaid",
+                maxWidth: 1280,
+                quality: 75
+            );
+
+            $biodata->banner_url = $res['url'];
             $updated = true;
         }
 
@@ -185,8 +202,8 @@ class MainController extends Controller
 
             return response()->json([
                 'success' => true,
-                'avatar' => $biodata->avatar_url ?? null,
-                'banner' => $biodata->banner_url ?? null,
+                'avatar' => $biodata->avatar_url,
+                'banner' => $biodata->banner_url,
             ]);
         }
 
