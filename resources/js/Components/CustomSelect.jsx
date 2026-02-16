@@ -8,9 +8,9 @@ export default function CustomSelect({
   options = [],
   placeholder = "Select...",
   isClearable = false,
+  isMulti = false,
   className = "",
 }) {
-  // custom styles agar mirip form-underline
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
@@ -23,14 +23,40 @@ export default function CustomSelect({
       boxShadow: "none",
       minHeight: 38,
       padding: "0 4px",
+      cursor: "pointer",
+    }),
+    valueContainer: (provided) => ({
+      ...provided,
+      padding: isMulti ? "2px 6px" : "0 6px",
+      display: "flex",
+      flexWrap: isMulti ? "wrap" : "nowrap",
+      gap: isMulti ? 4 : 0,
     }),
     singleValue: (provided) => ({
       ...provided,
       color: "var(--iv-text-body)",
+      margin: 0,
+    }),
+    multiValue: (provided) => ({
+      ...provided,
+      backgroundColor: "var(--iv-bg-muted)",
+      borderRadius: 4,
+      padding: "2px 4px",
+      margin: "2px 2px 2px 0",
+      display: "flex",
+      alignItems: "center",
     }),
     placeholder: (provided) => ({
       ...provided,
       color: "var(--iv-text-placeholder)",
+      margin: 0,
+    }),
+    input: (provided) => ({
+      ...provided,
+      margin: 0,
+      padding: 0,
+      color: "var(--iv-text-body)",
+      flex: 1,
     }),
     menu: (provided) => ({
       ...provided,
@@ -50,6 +76,7 @@ export default function CustomSelect({
       options={options}
       placeholder={placeholder}
       isClearable={isClearable}
+      isMulti={isMulti}
       className={className}
       styles={customStyles}
     />

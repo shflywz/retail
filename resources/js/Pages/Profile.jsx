@@ -31,8 +31,8 @@ export default function Profile({ user }) {
     { value: "manager", label: "Manager" },
   ];
 
-  // state
-  const [role, setRole] = useState({ value: "user", label: "User" });
+  // const [role, setRole] = React.useState([])
+  const [role, setRole] = React.useState(null);
 
   const menuItems = [
     { key: "biodata", label: "Biodata" },
@@ -311,7 +311,7 @@ export default function Profile({ user }) {
             {/* PROFILE */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
               <h3 className="text-sm font-semibold text-gray-800 mb-6">
-                Profile Information
+                Informasi Pengguna
               </h3>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -359,6 +359,7 @@ export default function Profile({ user }) {
                     onChange={setRole}
                     options={roleOptions}
                     placeholder="Pilih Role"
+                    // isMulti={true}
                   />
                 </div>
 
