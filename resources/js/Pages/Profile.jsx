@@ -277,36 +277,39 @@ export default function Profile({ user }) {
 
             {/* PROFILE */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-              <h3 className="text-sm font-semibold text-gray-800 mb-6">
+              <h3 className="text-lg font-semibold text-font-desc mb-6">
                 Informasi Pengguna
               </h3>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
                 <div className="form-field">
-                  <label className="form-label">Nama Lengkap</label>
+                  <label className="form-label text-font-body">Nama Lengkap</label>
                   <input
                     type="text"
                     defaultValue={userProfile.nama_lengkap}
                     className="form-underline"
+                    placeholder="Nama Lengkap . . . . ."
                   />
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Nama Panggilan</label>
+                  <label className="form-label text-font-body">Nama Panggilan</label>
                   <input
                     type="text"
                     defaultValue={userProfile.nama_panggilan}
                     className="form-underline"
+                    placeholder="Nama Panggilan  . . . . ."
                   />
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Email</label>
+                  <label className="form-label text-font-body">Email</label>
                   <input
                     type="email"
                     defaultValue={userProfile.email}
                     className="form-underline"
+                    placeholder="Alamat Email  . . . . ."
                   />
                 </div>
 
@@ -324,7 +327,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Tempat Lahir</label>
+                  <label className="form-label text-font-body">Tempat Lahir</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -334,7 +337,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Tanggal Lahir</label>
+                  <label className="form-label text-font-body">Tanggal Lahir</label>
                   <input
                     type="date"
                     defaultValue={userProfile.tanggal_lahir}
@@ -343,7 +346,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Kewarganegaraan</label>
+                  <label className="form-label text-font-body">Kewarganegaraan</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -353,7 +356,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Agama</label>
+                  <label className="form-label text-font-body">Agama</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -364,7 +367,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Status Pernikahan</label>
+                  <label className="form-label text-font-body">Status Pernikahan</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -374,7 +377,7 @@ export default function Profile({ user }) {
                 </div>
                 
                 <div className="form-field">
-                  <label className="form-label">Negara Tinggal</label>
+                  <label className="form-label text-font-body">Negara Tinggal</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -384,7 +387,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Provinsi</label>
+                  <label className="form-label text-font-body">Provinsi</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -394,7 +397,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Kota / Kabupaten</label>
+                  <label className="form-label text-font-body">Kota / Kabupaten</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -404,7 +407,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Kecamatan</label>
+                  <label className="form-label text-font-body">Kecamatan</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -414,7 +417,7 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Kelurahan</label>
+                  <label className="form-label text-font-body">Kelurahan</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
@@ -424,20 +427,22 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Kode Pos</label>
+                  <label className="form-label text-font-body">Kode Pos</label>
                   <input
                     type="text"
                     defaultValue={userProfile.kode_pos}
                     className="form-underline"
+                    placeholder="Kode Pos . . . . ."
                   />
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Alamat</label>
+                  <label className="form-label text-font-body">Alamat</label>
                   <textarea
                     rows={2}
                     defaultValue={userProfile.alamat}
                     className="form-underline"
+                    placeholder="Alamat Lengkap . . . . ."
                   />
                 </div>
 
