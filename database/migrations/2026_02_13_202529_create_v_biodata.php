@@ -32,6 +32,7 @@ return new class extends Migration
                 b.profile_video_url AS vidio_diri,
                 b.birth_place,
                 c.name AS tempat_lahir,
+                TO_CHAR(b.birth_date, 'DD-MM-YYYY') AS tanggal_lahir,
                 b.nationality,
                 d.name AS nasional,
                 b.religion,

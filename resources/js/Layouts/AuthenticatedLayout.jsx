@@ -15,15 +15,9 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
     const dropdownRef = useRef(null);
 
     const { auth } = usePage().props;
-    const user = auth?.user;
+    const user = auth.user;
 
-    const getInitials = (name = '') =>
-        name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
+    const getInitials = (name = '') => name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 
     useEffect(() => {
         const handleClickOutside = (e) => {
@@ -121,7 +115,7 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                             >
                                 <div className="relative w-7 h-7">
                                 <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center font-semibold overflow-hidden">
-                                    {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" /> : getInitials(user.email)}
+                                    {user.biodata.avatar_url ? <img src={user.biodata.avatar_url} alt={user.name} className="w-full h-full object-cover" /> : getInitials(user.email)}
                                 </div>
                                 </div>
 
@@ -144,7 +138,7 @@ export default function AuthenticatedLayout({ header, children, defaultContent }
                                 <div className="px-5 py-4 bg-white">
                                     <div className="flex items-center gap-4">
                                         <div className="w-12 h-12 rounded-full bg-brand text-white flex items-center justify-center font-semibold">
-                                            {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-full" /> : getInitials(user.email)}
+                                            {user.biodata.avatar_url ? <img src={user.biodata.avatar_url} alt={user.name} className="w-full h-full object-cover rounded-full" /> : getInitials(user.email)}
                                         </div>
                                         <div className="min-w-0">
                                             <p className="text-sm font-semibold text-font-header truncate">{auth.user.biodata.full_name_complete}</p>

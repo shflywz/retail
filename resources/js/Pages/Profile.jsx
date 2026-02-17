@@ -6,10 +6,13 @@ import Card from "@/Components/Card";
 import Icon from "@mdi/react";
 import * as mdiIcons from "@mdi/js";
 import CustomSelect from "@/Components/CustomSelect";
+import RadioGroup from "@/Components/RadioGroup";
 
 export default function Profile({ user }) {
   const defaultUser = { coverColor: "bg-brand" };
   const userProfile = { ...defaultUser, ...(user?.profile || {}) };
+
+  const [gender, setGender] = useState(userProfile.gender || "");
 
   const [activeTab, setActiveTab] = useState("biodata");
   const [avatarPreview, setAvatarPreview] = useState(null);
@@ -269,44 +272,8 @@ export default function Profile({ user }) {
         </div>
 
         {/* Tabs */}
-        {/* {activeTab === "biodata" && (
-          <>
-            <Card title="About">
-              <p className="text-sm text-gray-700 leading-relaxed">
-                Passionate full-stack developer focused on building clean,
-                scalable, and high-quality web applications.
-              </p>
-            </Card>
-
-            <Card title="Profile Information">
-              <InfoRow label="Email" value={userProfile.email} />
-              <InfoRow label="Username" value={userProfile.username} />
-              <InfoRow label="Member Since" value={userProfile.memberSince} />
-            </Card>
-
-            <div className="flex flex-col space-y-3 max-w-xs">
-              <PrimaryButton>Edit Profile</PrimaryButton>
-            </div>
-          </>
-        )} */}
-
         {activeTab === "biodata" && (
           <div className="space-y-6">
-
-            {/* ABOUT */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-              <h3 className="text-sm font-semibold text-gray-800 mb-4">
-                About
-              </h3>
-
-              <textarea
-                rows={4}
-                defaultValue="Passionate full-stack developer focused on building clean, scalable, and high-quality web applications."
-                className="form-underline"
-              />
-            </div>
-
-
 
             {/* PROFILE */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
@@ -315,6 +282,24 @@ export default function Profile({ user }) {
               </h3>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <div className="form-field">
+                  <label className="form-label">Nama Lengkap</label>
+                  <input
+                    type="text"
+                    defaultValue={userProfile.nama_lengkap}
+                    className="form-underline"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Nama Panggilan</label>
+                  <input
+                    type="text"
+                    defaultValue={userProfile.nama_panggilan}
+                    className="form-underline"
+                  />
+                </div>
 
                 <div className="form-field">
                   <label className="form-label">Email</label>
@@ -326,79 +311,136 @@ export default function Profile({ user }) {
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Username</label>
-                  <input
-                    type="text"
-                    defaultValue={userProfile.username}
-                    className="form-underline"
+                  <RadioGroup
+                    label="Jenis Kelamin"
+                    name="gender"
+                    options={[
+                      { value: "M", label: "Laki-laki" },
+                      { value: "F", label: "Perempuan" },
+                    ]}
+                    value={gender}
+                    onChange={setGender}
                   />
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Full Name</label>
-                  <input
-                    type="text"
-                    defaultValue={userProfile.nama_lengkap}
-                    className="form-underline"
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label className="form-label">Birth Place</label>
-                  <input
-                    type="text"
-                    defaultValue={userProfile.tempat_lahir}
-                    className="form-underline"
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label className="form-label">Role</label>
+                  <label className="form-label">Tempat Lahir</label>
                   <CustomSelect
                     value={role}
                     onChange={setRole}
                     options={roleOptions}
-                    placeholder="Pilih Role"
+                    placeholder="Pilih Tempat Lahir"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Tanggal Lahir</label>
+                  <input
+                    type="date"
+                    defaultValue={userProfile.tanggal_lahir}
+                    className="form-underline"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Kewarganegaraan</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Kewarganegaraan"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Agama</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Agama"
                     // isMulti={true}
                   />
                 </div>
 
                 <div className="form-field">
-                  <label className="form-label">Member Since</label>
+                  <label className="form-label">Status Pernikahan</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Status Pernikahan"
+                  />
+                </div>
+                
+                <div className="form-field">
+                  <label className="form-label">Negara Tinggal</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Negara"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Provinsi</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Provinsi"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Kota / Kabupaten</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Kota / Kabupaten"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Kecamatan</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Kecamatan"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Kelurahan</label>
+                  <CustomSelect
+                    value={role}
+                    onChange={setRole}
+                    options={roleOptions}
+                    placeholder="Pilih Kelurahan"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label className="form-label">Kode Pos</label>
                   <input
-                    type="date"
-                    defaultValue={userProfile.memberSince}
+                    type="text"
+                    defaultValue={userProfile.kode_pos}
                     className="form-underline"
                   />
                 </div>
 
-              </div>
-
-
-              {/* CHECKBOX */}
-              <div className="mt-8">
-                <label className="form-label mb-3 block">
-                  Preferences
-                </label>
-
-                <div className="flex flex-wrap gap-6 text-sm">
-
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
-                    Email Notification
-                  </label>
-
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
-                    Show Profile Publicly
-                  </label>
-
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" className="accent-[var(--iv-action-primary)]" />
-                    Enable 2FA
-                  </label>
-
+                <div className="form-field">
+                  <label className="form-label">Alamat</label>
+                  <textarea
+                    rows={2}
+                    defaultValue={userProfile.alamat}
+                    className="form-underline"
+                  />
                 </div>
+
               </div>
 
 
@@ -416,7 +458,7 @@ export default function Profile({ user }) {
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-[var(--iv-action-primary)] text-white text-sm font-semibold shadow-sm hover:shadow transition active:scale-95"
                 >
-                  Save Changes
+                  Update Biodata
                 </button>
 
               </div>
