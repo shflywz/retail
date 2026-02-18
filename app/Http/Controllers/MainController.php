@@ -11,6 +11,10 @@ use App\Models\CommonModel;
 use App\Models\UsersBiodata;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use App\Models\MasterRegion;
+use App\Models\MasterCountry;
+use App\Models\MasterReligion;
+use App\Models\MasterMarriage;
 
 class MainController extends Controller
 {
@@ -212,4 +216,40 @@ class MainController extends Controller
             'message' => 'Tidak ada file yang diupload.',
         ], 400);
     }
+
+    public function getCity(Request $request)
+    {
+        return MasterRegion::searchActive($request->q);
+    }
+
+    public function getCountry(Request $request)
+    {
+        return MasterCountry::searchActive($request->q);
+    }
+
+    public function getReligion(Request $request)
+    {
+        return MasterReligion::searchActive($request->q);
+    }
+
+    public function getMarrigage(Request $request)
+    {
+        return MasterMarriage::searchActive($request->q);
+    }
+
+    public function getRegions(Request $request)
+    {
+        return MasterReligion::searchActive($request->q);
+    }
+
+    public function getSubdistrict(Request $request)
+    {
+        return MasterReligion::searchActive($request->q);
+    }
+
+    public function getVillage(Request $request)
+    {
+        return MasterReligion::searchActive($request->q);
+    }
+
 }//END OF CLASS

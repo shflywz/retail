@@ -34,6 +34,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [MainController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [MainController::class, 'destroy'])->name('profile.destroy');
 
+    // Master Data
+    Route::get('/district', [MainController::class, 'getCity'])->name('getCity');
+    Route::get('/country', [MainController::class, 'getCountry'])->name('getCountry');
+    Route::get('/religion', [MainController::class, 'getReligion'])->name('getReligion');
+    Route::get('/marriage', [MainController::class, 'getMarrigage'])->name('getMarrigage');
+    Route::get('/regions', [MainController::class, 'getRegions'])->name('getRegions');
+    Route::get('/subdistrict', [MainController::class, 'getSubdistrict'])->name('getSubdistrict');
+    Route::get('/village', [MainController::class, 'getVillage'])->name('getVillage');
+
     // Modules
     Route::get('/{any}', [ControlPanelController::class, 'index'])->where('any', '^(?!api|login|logout).*$');
 });

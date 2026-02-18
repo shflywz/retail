@@ -22,11 +22,58 @@ export default function Profile({ user }) {
   const coverInputRef = useRef(null);
 
   const [cropModal, setCropModal] = useState(false);
-  const [cropType, setCropType] = useState(null); // avatar | cover
+  const [cropType, setCropType] = useState(null);
   const [imageSrc, setImageSrc] = useState(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+
+  const [formData, setFormData] = useState({
+    birthPlace: null,
+    country: null,
+    religion: null,
+    marriage: null,
+    placeCountry: null,
+    region: null,
+    district: null,
+    subdistrict: null,
+    village: null,
+  });
+
+  const fetchCities = async (query, signal) => {
+    const res = await fetch(`/district?q=${query}`, { signal });
+    return await res.json();
+  };
+
+  const fetchCountry = async (query, signal) => {
+    const res = await fetch(`/country?q=${query}`, { signal });
+    return await res.json();
+  };
+
+  const fetchReligion = async (query, signal) => {
+    const res = await fetch(`/religion?q=${query}`, { signal });
+    return await res.json();
+  };
+
+  const fetchMarriage = async (query, signal) => {
+    const res = await fetch(`/marriage?q=${query}`, { signal });
+    return await res.json();
+  };
+
+  const fetchRegions = async (query, signal) => {
+    const res = await fetch(`/regions?q=${query}`, { signal });
+    return await res.json();
+  };
+
+  const fetchSubdistrict = async (query, signal) => {
+    const res = await fetch(`/subdistrict?q=${query}`, { signal });
+    return await res.json();
+  };
+
+  const fetchVillage = async (query, signal) => {
+    const res = await fetch(`/village?q=${query}`, { signal });
+    return await res.json();
+  };
 
   const roleOptions = [
     { value: "user", label: "User" },
@@ -38,10 +85,11 @@ export default function Profile({ user }) {
   const [role, setRole] = React.useState(null);
 
   const menuItems = [
-    { key: "biodata", label: "Biodata" },
-    { key: "family", label: "Informasi Keluarga" },
-    { key: "education", label: "Riwayat Pendidikan" },
-    { key: "work", label: "Deskripsi Pekerjaan" },
+    { key: "biodata", label: "Biodata", icon: mdiIcons.mdiAccount },
+    { key: "family", label: "Keluarga", icon: mdiIcons.mdiAccountGroup },
+    { key: "education", label: "Pendidikan", icon: mdiIcons.mdiSchool },
+    { key: "work", label: "Pekerjaan", icon: mdiIcons.mdiBriefcase },
+    { key: "settings", label: "Pengaturan", icon: mdiIcons.mdiCog },
   ];
 
   const getInitials = (name = "") =>name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
@@ -196,13 +244,10 @@ export default function Profile({ user }) {
             <button
               key={item.key}
               onClick={() => setActiveTab(item.key)}
-              className={`w-full text-left px-4 py-2 rounded-lg transition
-                ${
-                  activeTab === item.key
-                    ? "bg-brand text-white"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
+              className={`w-full flex items-center gap-3 text-left px-4 py-2 rounded-lg transition
+                ${activeTab === item.key ? "bg-brand text-white" : "text-gray-700 hover:bg-gray-100"}`}
             >
+              <Icon path={item.icon} size={0.8} />
               {item.label}
             </button>
           ))}
@@ -329,10 +374,18 @@ export default function Profile({ user }) {
                 <div className="form-field">
                   <label className="form-label text-font-body">Tempat Lahir</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={fetchCities}
+                    value={formData.birthPlace}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        birthPlace: val
+                      }))
+                    }
                     placeholder="Pilih Tempat Lahir"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
+                    // isMulti={true}
                   />
                 </div>
 
@@ -348,31 +401,51 @@ export default function Profile({ user }) {
                 <div className="form-field">
                   <label className="form-label text-font-body">Kewarganegaraan</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={fetchCountry}
+                    value={formData.country}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        country: val
+                      }))
+                    }
                     placeholder="Pilih Kewarganegaraan"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
 
                 <div className="form-field">
                   <label className="form-label text-font-body">Agama</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={fetchReligion}
+                    value={formData.religion}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        religion: val
+                      }))
+                    }
                     placeholder="Pilih Agama"
-                    // isMulti={true}
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
 
                 <div className="form-field">
                   <label className="form-label text-font-body">Status Pernikahan</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={fetchMarriage}
+                    value={formData.marriage}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        marriage: val
+                      }))
+                    }
                     placeholder="Pilih Status Pernikahan"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
                 
