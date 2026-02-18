@@ -521,7 +521,11 @@ export default function Profile({ user }) {
                     onChange={(val) =>
                       setFormData(prev => ({
                         ...prev,
-                        placeCountry: val
+                        placeCountry: val,
+                        region: null,
+                        district: null,
+                        subdistrict: null,
+                        village: null
                       }))
                     }
                     placeholder="Pilih Negara Tinggal"
@@ -539,7 +543,10 @@ export default function Profile({ user }) {
                     onChange={(val) =>
                       setFormData(prev => ({
                         ...prev,
-                        region: val
+                        region: val,
+                        district: null,
+                        subdistrict: null,
+                        village: null
                       }))
                     }
                     placeholder="Pilih Provinsi"
@@ -557,7 +564,9 @@ export default function Profile({ user }) {
                     onChange={(val) =>
                       setFormData(prev => ({
                         ...prev,
-                        district: val
+                        district: val,
+                        subdistrict: null,
+                        village: null
                       }))
                     }
                     placeholder="Pilih Kota / Kabupaten"
@@ -575,7 +584,8 @@ export default function Profile({ user }) {
                     onChange={(val) =>
                       setFormData(prev => ({
                         ...prev,
-                        subdistrict: val
+                        subdistrict: val,
+                        village: null
                       }))
                     }
                     placeholder="Pilih Kecamatan"
