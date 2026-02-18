@@ -224,7 +224,7 @@ class MainController extends Controller
 
     public function getCity(Request $request)
     {
-        return MasterDistrict::searchActive($request->q);
+        return MasterDistrict::searchActive($request->q, 10, $request->country, $request->region);
     }
 
     public function getCountry(Request $request)
@@ -244,17 +244,17 @@ class MainController extends Controller
 
     public function getRegions(Request $request)
     {
-        return MasterRegions::searchActive($request->q);
+        return MasterRegions::searchActive($request->q, 10, $request->country);
     }
 
     public function getSubdistrict(Request $request)
     {
-        return MasterSubdistrict::searchActive($request->q);
+        return MasterSubdistrict::searchActive($request->q, 10, $request->country, $request->region, $request->district);
     }
 
     public function getVillage(Request $request)
     {
-        return MasterVillage::searchActive($request->q);
+        return MasterVillage::searchActive($request->q, 10, $request->country, $request->region, $request->district, $request->subdistrict);
     }
 
 }//END OF CLASS

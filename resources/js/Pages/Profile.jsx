@@ -7,6 +7,7 @@ import Icon from "@mdi/react";
 import * as mdiIcons from "@mdi/js";
 import CustomSelect from "@/Components/CustomSelect";
 import RadioGroup from "@/Components/RadioGroup";
+import {Alert} from "@/Components/Alert";
 
 export default function Profile({ user }) {
   const defaultUser = { coverColor: "bg-brand" };
@@ -42,15 +43,21 @@ export default function Profile({ user }) {
 
   const [citiesCache, setCitiesCache] = useState({});
 
-  const fetchCities = async (query, signal) => {
-    if (citiesCache[query]) return citiesCache[query]; // pakai cache kalau ada
-
-    const params = new URLSearchParams({ q: query });
+  const fetchCities = async (query, signal, extra = {}) => {
+    if (extra.type == 'domicile') {
+      if (!formData.placeCountry) {
+        Alert("warning", "Silakan pilih Negara Tinggal sebelum memilih Kota / Kabupaten");
+        return [];
+      }
+      if (!formData.region) {
+        Alert("warning", "Silakan pilih Provinsi sebelum memilih Kota / Kabupaten");
+        return [];
+      }
+    }
+    const params = new URLSearchParams({ q: query, ...extra });
     const res = await fetch(`/district?${params}`, { signal });
-    const data = res.ok ? await res.json() : [];
-
-    setCitiesCache(prev => ({ ...prev, [query]: data })); // simpan di cache
-    return data;
+    if (!res.ok) return [];
+    return await res.json();
   };
 
   const fetchCountry = async (query, signal, extra = {}) => {
@@ -72,6 +79,10 @@ export default function Profile({ user }) {
   };
 
   const fetchRegions = async (query, signal, extra = {}) => {
+    if (!formData.placeCountry) {
+      Alert("warning", "Silakan pilih Negara Tinggal sebelum memilih Provinsi");
+      return [];
+    }
     const params = new URLSearchParams({ q: query, ...extra });
 
     const res = await fetch(`/regions?${params}`, { signal });
@@ -80,6 +91,20 @@ export default function Profile({ user }) {
   };
 
   const fetchSubdistrict = async (query, signal, extra = {}) => {
+    if (extra.type == 'domicile') {
+      if (!formData.placeCountry) {
+        Alert("warning", "Silakan pilih Negara Tinggal sebelum memilih Kecamatan");
+        return [];
+      }
+      if (!formData.region) {
+        Alert("warning", "Silakan pilih Provinsi sebelum memilih Kecamatan");
+        return [];
+      }
+      if (!formData.district) {
+        Alert("warning", "Silakan pilih Kota / Kabupaten sebelum memilih Kecamatan");
+        return [];
+      }
+    }
     const params = new URLSearchParams({ q: query, ...extra });
 
     const res = await fetch(`/subdistrict?${params}`, { signal });
@@ -88,6 +113,24 @@ export default function Profile({ user }) {
   };
 
   const fetchVillage = async (query, signal, extra = {}) => {
+    if (extra.type == 'domicile') {
+      if (!formData.placeCountry) {
+        Alert("warning", "Silakan pilih Negara Tinggal sebelum memilih Kelurahan");
+        return [];
+      }
+      if (!formData.region) {
+        Alert("warning", "Silakan pilih Provinsi sebelum memilih Kelurahan");
+        return [];
+      }
+      if (!formData.district) {
+        Alert("warning", "Silakan pilih Kota / Kabupaten sebelum memilih Kelurahan");
+        return [];
+      }
+      if (!formData.subdistrict) {
+        Alert("warning", "Silakan pilih Kecamatan sebelum memilih Kelurahan");
+        return [];
+      }
+    }
     const params = new URLSearchParams({ q: query, ...extra });
 
     const res = await fetch(`/village?${params}`, { signal });
@@ -489,8 +532,9 @@ export default function Profile({ user }) {
                 <div className="form-field">
                   <label className="form-label text-font-body">Provinsi</label>
                   <CustomSelect
+                    key={formData.placeCountry?.value || "no-country"}
                     async
-                    loadOptions={(q,s) => fetchRegions(q, s, { type: "domicile" })}
+                    loadOptions={(q,s) => fetchRegions(q, s, { type: "domicile", country: formData.placeCountry?.value})}
                     value={formData.region}
                     onChange={(val) =>
                       setFormData(prev => ({
@@ -506,8 +550,9 @@ export default function Profile({ user }) {
                 <div className="form-field">
                   <label className="form-label text-font-body">Kota / Kabupaten</label>
                   <CustomSelect
+                    key={formData.region?.value || "no-region"}
                     async
-                    loadOptions={(q,s) => fetchCities(q, s, { type: "domicile" })}
+                    loadOptions={(q,s) => fetchCities(q, s, { type: "domicile", country: formData.placeCountry?.value, region: formData.region?.value})}
                     value={formData.district}
                     onChange={(val) =>
                       setFormData(prev => ({
@@ -523,8 +568,9 @@ export default function Profile({ user }) {
                 <div className="form-field">
                   <label className="form-label text-font-body">Kecamatan</label>
                   <CustomSelect
+                    key={formData.district?.value || "no-district"}
                     async
-                    loadOptions={(q,s) => fetchSubdistrict(q, s, { type: "domicile" })}
+                    loadOptions={(q,s) => fetchSubdistrict(q, s, { type: "domicile", country: formData.placeCountry?.value, region: formData.region?.value, district: formData.district?.value})}
                     value={formData.subdistrict}
                     onChange={(val) =>
                       setFormData(prev => ({
@@ -540,8 +586,9 @@ export default function Profile({ user }) {
                 <div className="form-field">
                   <label className="form-label text-font-body">Kelurahan</label>
                   <CustomSelect
+                    key={formData.subdistrict?.value || "no-subdistrict"}
                     async
-                    loadOptions={(q,s) => fetchVillage(q, s, { type: "domicile" })}
+                    loadOptions={(q,s) => fetchVillage(q, s, { type: "domicile", country: formData.placeCountry?.value, region: formData.region?.value, district: formData.district?.value, subdistrict: formData.subdistrict?.value })}
                     value={formData.village}
                     onChange={(val) =>
                       setFormData(prev => ({

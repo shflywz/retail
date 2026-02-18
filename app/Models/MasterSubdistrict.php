@@ -17,10 +17,12 @@ class MasterSubdistrict extends Model
         'name'
     ];
 
-    public static function searchActive($keyword = null, $limit = 10)
+    public static function searchActive($keyword = null, $limit = 10, $country = null, $region = null, $district = null)
     {
         return self::query()
             ->where('is_active', true)
+            ->where('mrid', $region)
+            ->where('mdid', $district)
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )

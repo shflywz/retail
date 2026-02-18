@@ -16,10 +16,11 @@ class MasterRegions extends Model
         'name'
     ];
 
-    public static function searchActive($keyword = null, $limit = 10)
+    public static function searchActive($keyword = null, $limit = 10, $country = null)
     {
         return self::query()
             ->where('is_active', true)
+            ->where('mcid', $country)
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )
