@@ -4,15 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class MasterRegion extends Model
+class MasterVillage extends Model
 {
-    protected $table = 'master_district';
-    protected $primaryKey = 'idmd';
+    protected $table = 'master_village';
+    protected $primaryKey = 'idmv';
     public $timestamps = false;
 
     protected $fillable = [
         'mrid',
         'mdid',
+        'msdid',
+        'mvid',
         'name'
     ];
 
@@ -25,7 +27,7 @@ class MasterRegion extends Model
             )
             ->orderBy('name')->limit($limit)
             ->get([
-                'mrid as value',
+                'mvid as value',
                 'name as label'
             ]);
     }

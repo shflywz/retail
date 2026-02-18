@@ -40,13 +40,24 @@ export default function Profile({ user }) {
     village: null,
   });
 
+  const [citiesCache, setCitiesCache] = useState({});
+
   const fetchCities = async (query, signal) => {
-    const res = await fetch(`/district?q=${query}`, { signal });
-    return await res.json();
+    if (citiesCache[query]) return citiesCache[query]; // pakai cache kalau ada
+
+    const params = new URLSearchParams({ q: query });
+    const res = await fetch(`/district?${params}`, { signal });
+    const data = res.ok ? await res.json() : [];
+
+    setCitiesCache(prev => ({ ...prev, [query]: data })); // simpan di cache
+    return data;
   };
 
-  const fetchCountry = async (query, signal) => {
-    const res = await fetch(`/country?q=${query}`, { signal });
+  const fetchCountry = async (query, signal, extra = {}) => {
+    const params = new URLSearchParams({ q: query, ...extra });
+
+    const res = await fetch(`/country?${params}`, { signal });
+    if (!res.ok) return [];
     return await res.json();
   };
 
@@ -60,18 +71,27 @@ export default function Profile({ user }) {
     return await res.json();
   };
 
-  const fetchRegions = async (query, signal) => {
-    const res = await fetch(`/regions?q=${query}`, { signal });
+  const fetchRegions = async (query, signal, extra = {}) => {
+    const params = new URLSearchParams({ q: query, ...extra });
+
+    const res = await fetch(`/regions?${params}`, { signal });
+    if (!res.ok) return [];
     return await res.json();
   };
 
-  const fetchSubdistrict = async (query, signal) => {
-    const res = await fetch(`/subdistrict?q=${query}`, { signal });
+  const fetchSubdistrict = async (query, signal, extra = {}) => {
+    const params = new URLSearchParams({ q: query, ...extra });
+
+    const res = await fetch(`/subdistrict?${params}`, { signal });
+    if (!res.ok) return [];
     return await res.json();
   };
 
-  const fetchVillage = async (query, signal) => {
-    const res = await fetch(`/village?q=${query}`, { signal });
+  const fetchVillage = async (query, signal, extra = {}) => {
+    const params = new URLSearchParams({ q: query, ...extra });
+
+    const res = await fetch(`/village?${params}`, { signal });
+    if (!res.ok) return [];
     return await res.json();
   };
 
@@ -452,50 +472,85 @@ export default function Profile({ user }) {
                 <div className="form-field">
                   <label className="form-label text-font-body">Negara Tinggal</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
-                    placeholder="Pilih Negara"
+                    async
+                    loadOptions={(q,s) => fetchCountry(q, s, { type: "domicile" })}
+                    value={formData.placeCountry}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        placeCountry: val
+                      }))
+                    }
+                    placeholder="Pilih Negara Tinggal"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
 
                 <div className="form-field">
                   <label className="form-label text-font-body">Provinsi</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={(q,s) => fetchRegions(q, s, { type: "domicile" })}
+                    value={formData.region}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        region: val
+                      }))
+                    }
                     placeholder="Pilih Provinsi"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
 
                 <div className="form-field">
                   <label className="form-label text-font-body">Kota / Kabupaten</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={(q,s) => fetchCities(q, s, { type: "domicile" })}
+                    value={formData.district}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        district: val
+                      }))
+                    }
                     placeholder="Pilih Kota / Kabupaten"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
 
                 <div className="form-field">
                   <label className="form-label text-font-body">Kecamatan</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={(q,s) => fetchSubdistrict(q, s, { type: "domicile" })}
+                    value={formData.subdistrict}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        subdistrict: val
+                      }))
+                    }
                     placeholder="Pilih Kecamatan"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
 
                 <div className="form-field">
                   <label className="form-label text-font-body">Kelurahan</label>
                   <CustomSelect
-                    value={role}
-                    onChange={setRole}
-                    options={roleOptions}
+                    async
+                    loadOptions={(q,s) => fetchVillage(q, s, { type: "domicile" })}
+                    value={formData.village}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        village: val
+                      }))
+                    }
                     placeholder="Pilih Kelurahan"
+                    noOptionsMessage={() => "Data tidak ditemukan"}
                   />
                 </div>
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import Select from "react-select";
 
 export default function CustomSelect({
@@ -20,9 +20,11 @@ export default function CustomSelect({
 }) {
   const [asyncOptions, setAsyncOptions] = useState([]);
   const [loading, setLoading] = useState(false);
-  const controllerRef = useRef(null);
-  const debounceRef = useRef(null);
-  const loadedDefaultRef = useRef(false); // ← flag load awal
+
+  const controllerRef = useRef(null);      // untuk abort fetch baru
+  const debounceRef = useRef(null);        // untuk debounce input
+  const loadedDefaultRef = useRef(false);  // flag load default pertama kali
+  const cacheRef = useRef({});             // cache query → results
 
   const customStyles = {
     control: (p, s) => ({
@@ -62,53 +64,67 @@ export default function CustomSelect({
     indicatorSeparator: () => ({ display: "none" }),
   };
 
-  const runFetch = async (keyword) => {
-    if (!async) return;
+  // 🔥 fetch data dengan cache + abort-safe
+  const runFetch = useCallback(
+    async (keyword) => {
+      if (!async) return;
 
-    if (controllerRef.current) controllerRef.current.abort();
+      // pakai cache kalau ada
+      if (cacheRef.current[keyword]) {
+        setAsyncOptions(cacheRef.current[keyword]);
+        return;
+      }
 
-    controllerRef.current = new AbortController();
-    setLoading(true);
+      // abort request sebelumnya kalau ada
+      if (controllerRef.current) {
+        controllerRef.current.abort();
+      }
+      const controller = new AbortController();
+      controllerRef.current = controller;
 
-    try {
-      const result = await loadOptions(keyword ?? "", controllerRef.current.signal);
-      setAsyncOptions(result || []);
-    } catch (err) {
-      if (err.name !== "AbortError") console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+      setLoading(true);
+      try {
+        const result = await loadOptions(keyword ?? "", controller.signal);
+        const data = result || [];
+        cacheRef.current[keyword] = data; // simpan di cache
+        setAsyncOptions(data);
+      } catch (err) {
+        if (err.name !== "AbortError") console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [async, loadOptions]
+  );
 
+  // handle input typing + debounce
   const handleInput = (val, meta) => {
     if (onInputChange) onInputChange(val, meta);
     if (!async) return;
     if (meta.action !== "input-change") return;
 
     clearTimeout(debounceRef.current);
-
     debounceRef.current = setTimeout(() => {
       runFetch(val);
     }, debounceMs);
   };
 
-  // 🔥 load default saat menu pertama kali dibuka
+  // load default saat menu pertama kali dibuka
   const handleMenuOpen = () => {
     if (!async) return;
     if (loadedDefaultRef.current) return;
 
     loadedDefaultRef.current = true;
-    runFetch("");
+    runFetch(""); // load options default
   };
 
+  // handle close → hanya clear debounce, jangan abort fetch
   const handleClose = () => {
     if (!async) return;
-
     clearTimeout(debounceRef.current);
-
-    if (controllerRef.current) controllerRef.current.abort();
   };
 
+  // cleanup saat unmount
   useEffect(() => {
     return () => {
       if (controllerRef.current) controllerRef.current.abort();

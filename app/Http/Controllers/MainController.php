@@ -11,10 +11,15 @@ use App\Models\CommonModel;
 use App\Models\UsersBiodata;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
-use App\Models\MasterRegion;
-use App\Models\MasterCountry;
-use App\Models\MasterReligion;
-use App\Models\MasterMarriage;
+use App\Models\{
+    MasterDistrict,
+    MasterCountry,
+    MasterReligion,
+    MasterMarriage,
+    MasterRegions,
+    MasterSubdistrict,
+    MasterVillage
+};
 
 class MainController extends Controller
 {
@@ -219,7 +224,7 @@ class MainController extends Controller
 
     public function getCity(Request $request)
     {
-        return MasterRegion::searchActive($request->q);
+        return MasterDistrict::searchActive($request->q);
     }
 
     public function getCountry(Request $request)
@@ -239,17 +244,17 @@ class MainController extends Controller
 
     public function getRegions(Request $request)
     {
-        return MasterReligion::searchActive($request->q);
+        return MasterRegions::searchActive($request->q);
     }
 
     public function getSubdistrict(Request $request)
     {
-        return MasterReligion::searchActive($request->q);
+        return MasterSubdistrict::searchActive($request->q);
     }
 
     public function getVillage(Request $request)
     {
-        return MasterReligion::searchActive($request->q);
+        return MasterVillage::searchActive($request->q);
     }
 
 }//END OF CLASS
