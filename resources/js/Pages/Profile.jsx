@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import Cropper from "react-easy-crop";
-import PrimaryButton from "@/Components/PrimaryButton";
+import ActionButtons from "@/Components/ActionButtons";
 import InfoRow from "@/Components/InfoRow";
 import Card from "@/Components/Card";
 import Icon from "@mdi/react";
@@ -8,6 +8,7 @@ import * as mdiIcons from "@mdi/js";
 import CustomSelect from "@/Components/CustomSelect";
 import RadioGroup from "@/Components/RadioGroup";
 import {Alert} from "@/Components/Alert";
+import DatePicker from "@/Components/DatePicker";
 
 export default function Profile({ user }) {
   const defaultUser = { coverColor: "bg-brand" };
@@ -138,15 +139,6 @@ export default function Profile({ user }) {
     return await res.json();
   };
 
-  const roleOptions = [
-    { value: "user", label: "User" },
-    { value: "admin", label: "Admin" },
-    { value: "manager", label: "Manager" },
-  ];
-
-  // const [role, setRole] = React.useState([])
-  const [role, setRole] = React.useState(null);
-
   const menuItems = [
     { key: "biodata", label: "Biodata", icon: mdiIcons.mdiAccount },
     { key: "family", label: "Keluarga", icon: mdiIcons.mdiAccountGroup },
@@ -271,6 +263,35 @@ export default function Profile({ user }) {
       if (coverPreview) URL.revokeObjectURL(coverPreview);
     };
   }, [imageSrc, avatarPreview, coverPreview]);
+
+  const [birthDate, setBirthDate] = useState(
+    userProfile.tanggal_lahir ? new Date(userProfile.tanggal_lahir) : null
+  );
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const submitProfile = async () => {
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        ...formData,
+        birthDate: formatDateDMY(birthDate),
+        gender,
+      };
+      await fetch("/profile/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "include",
+      });
+      alert("Profile berhasil diperbarui!");
+    } catch (err) {
+      console.error(err);
+      alert("Gagal update profile");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="flex h-screen bg-gray-100">
@@ -452,12 +473,14 @@ export default function Profile({ user }) {
                   />
                 </div>
 
-                <div className="form-field">
-                  <label className="form-label text-font-body">Tanggal Lahir</label>
-                  <input
-                    type="date"
-                    defaultValue={userProfile.tanggal_lahir}
-                    className="form-underline"
+                <div className="form-field relative">
+                  <DatePicker
+                    mode="single"
+                    value={birthDate}
+                    onChange={setBirthDate}
+                    label="Tanggal Lahir"
+                    placeholder="Pilih Tanggal Lahir"
+                    maxDate={new Date()}
                   />
                 </div>
 
@@ -636,21 +659,42 @@ export default function Profile({ user }) {
 
               {/* ACTION */}
               <div className="mt-10 flex justify-end gap-3">
+                    {/* Tombol kiri */}
+                    <div className="flex gap-3">
+                      <ActionButtons
+                        size="medium"
+                        buttons={[
+                          {
+                            label: "Batal",
+                            onClick: () => alert("Update dibatalkan"),
+                            color: "secondary",
+                            icon: mdiIcons.mdiCancel,
+                          },
+                          {
+                            label: "Cari",
+                            onClick: () => alert("Fungsi pencarian dijalankan"),
+                            color: "success",
+                            icon: mdiIcons.mdiMagnify,
+                          },
+                        ]}
+                      />
+                    </div>
 
-                <button
-                  type="button"
-                  className="px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-600 hover:bg-gray-100 transition"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[var(--iv-action-primary)] text-white text-sm font-semibold shadow-sm hover:shadow transition active:scale-95"
-                >
-                  Update Biodata
-                </button>
-
+                    {/* Tombol kanan */}
+                    <div className="flex gap-3">
+                      <ActionButtons
+                        size="medium"
+                        buttons={[
+                          {
+                            label: isSubmitting ? "Menyimpan..." : "Simpan",
+                            onClick: submitProfile,
+                            disabled: isSubmitting,
+                            color: "primary",
+                            icon: mdiIcons.mdiContentSave,
+                          },
+                        ]}
+                      />
+                    </div>
               </div>
 
             </div>
