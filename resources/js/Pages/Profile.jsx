@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Cropper from "react-easy-crop";
 import ActionButtons from "@/Components/ActionButtons";
+import ActionButtonsCircle from "@/Components/ActionButtonsCircle";
 import InfoRow from "@/Components/InfoRow";
 import Card from "@/Components/Card";
 import Icon from "@mdi/react";
@@ -330,6 +331,55 @@ export default function Profile({ user }) {
     userProfile.tanggal_lahir ? new Date(userProfile.tanggal_lahir) : null
   );
 
+  const [familyData, setFamilyData] = useState({
+    father: [],
+    mother: [],
+    spouse: [],
+    brother: [],
+    children: [],
+  });
+
+  const familyLabels = {
+    father: "Ayah",
+    mother: "Ibu",
+    brother: "Saudara",
+    spouse: "Suami / Istri",
+    children: "Anak"
+  };
+
+  const createEmptyMember = (gender = "M") => ({
+    email: "",
+    notes: "",
+    phone: "",
+    gender,
+    fullname: "",
+    is_alive: true,
+    birth_date: "",
+    occupation: "",
+  });
+
+  const updateMember = (type, index, field, value) => {
+    setFamilyData(prev => {
+      const copy = { ...prev };
+      copy[type][index][field] = value;
+      return { ...copy };
+    });
+  };
+
+  const addMember = (type, gender) => {
+    setFamilyData(prev => ({
+      ...prev,
+      [type]: [...prev[type], createEmptyMember(gender)]
+    }));
+  };
+
+  const removeMember = (type, index) => {
+    setFamilyData(prev => ({
+      ...prev,
+      [type]: prev[type].filter((_, i) => i !== index)
+    }));
+  };
+
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const submitBiodata = async () => {
@@ -406,7 +456,7 @@ export default function Profile({ user }) {
         {/* Main */}
         <main className="flex-1 overflow-y-auto h-screen p-6 space-y-6">
           {/* Cover + Avatar */}
-          <div className="relative overflow-hidden rounded-2xl shadow-md">
+          <div className="relative overflow-hidden bg-white/80 backdrop-blur-xl rounded-[28px] border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.06)]">
             <div className="relative aspect-[3/1] w-full">
               {coverPreview || userProfile.foto_sampul ? (
                   <img
@@ -467,11 +517,11 @@ export default function Profile({ user }) {
 
           {/* Tabs */}
           {activeTab === "biodata" && (
-            <div className="space-y-6">
+            <div className="space-y-8">
 
               {/* PROFILE */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-font-desc mb-6">
+              <div className="bg-white/80 backdrop-blur-xl rounded-[28px] border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.06)] p-8">
+                <h3 className="text-2xl font-semibold text-font-header mb-8 tracking-tight">
                   Informasi Pengguna
                 </h3>
 
@@ -745,14 +795,161 @@ export default function Profile({ user }) {
           )}
 
           {activeTab === "family" && (
-            <div className="space-y-6">
+            <div className="space-y-8">
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-font-desc mb-6">
+              <div className="bg-white/80 backdrop-blur-xl rounded-[28px] border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.06)] p-8">
+
+                <h3 className="text-2xl font-semibold text-font-header mb-8 tracking-tight">
                   Informasi Keluarga
                 </h3>
-              </div>
 
+                {Object.entries(familyData).map(([type, members]) => (
+                  <section key={type} className="mb-12">
+
+                    {/* header */}
+                    <div className="flex items-center justify-between mb-6">
+
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-gray-600 text-sm font-semibold shadow-inner">
+                          {familyLabels[type]?.charAt(0)}
+                        </div>
+
+                        <h4 className="text-lg font-semibold text-gray-800 capitalize tracking-tight">
+                          {familyLabels[type]}
+                        </h4>
+                      </div>
+
+                      <ActionButtonsCircle
+                        icon={mdiIcons.mdiPlus}
+                        bg="bg-gray-300"
+                        color="text-white"
+                        hover="hover:bg-gray-500"
+                        size="xs"
+                        onClick={() => addMember(type)}
+                      />
+                    </div>
+
+                    {members.length === 0 && (
+                      <div className="text-sm text-gray-400 italic px-2">
+                        Belum ada data
+                      </div>
+                    )}
+
+                    <div className="space-y-5">
+
+                      {members.map((m, i) => (
+                        <div
+                          key={i}
+                          className="group rounded-2xl bg-white border border-gray-200 shadow-sm p-6 transition hover:shadow-md"
+                        >
+
+                          {/* top */}
+                          <div className="flex justify-between items-center mb-5">
+                            <span className="text-sm font-semibold text-gray-400">
+                              #{i + 1}
+                            </span>
+
+                            <button
+                              onClick={() => removeMember(type, i)}
+                              className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+
+
+                          {/* grid */}
+                          <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
+
+                            <input
+                              placeholder="Nama lengkap"
+                              value={m.fullname}
+                              onChange={e=>updateMember(type,i,"fullname",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Email"
+                              value={m.email || ""}
+                              onChange={e=>updateMember(type,i,"email",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Telepon"
+                              value={m.phone || ""}
+                              onChange={e=>updateMember(type,i,"phone",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              type="date"
+                              value={m.birth_date || ""}
+                              onChange={e=>updateMember(type,i,"birth_date",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Pekerjaan"
+                              value={m.occupation || ""}
+                              onChange={e=>updateMember(type,i,"occupation",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <select
+                              value={m.gender}
+                              onChange={e=>updateMember(type,i,"gender",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            >
+                              <option value="M">Laki-laki</option>
+                              <option value="F">Perempuan</option>
+                            </select>
+
+                            {/* toggle */}
+                            <label className="flex items-center gap-3 text-sm text-gray-600 select-none">
+
+                              <div className="relative">
+                                <input
+                                  type="checkbox"
+                                  checked={m.is_alive}
+                                  onChange={e=>updateMember(type,i,"is_alive",e.target.checked)}
+                                  className="sr-only peer"
+                                />
+
+                                <div className="w-11 h-6 rounded-full bg-gray-300 peer-checked:bg-black transition" />
+
+                                <div className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+                              </div>
+
+                              Masih hidup
+                            </label>
+
+                            <textarea
+                              placeholder="Catatan tambahan..."
+                              value={m.notes || ""}
+                              onChange={e=>updateMember(type,i,"notes",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:col-span-2 resize-none h-[90px]"
+                            />
+
+                          </div>
+                        </div>
+                      ))}
+
+                    </div>
+                  </section>
+                ))}
+
+                {/* save */}
+                <div className="flex justify-end pt-4">
+                  <button
+                    onClick={()=>console.log(familyData)}
+                    className="px-8 py-3 rounded-2xl bg-black text-white font-semibold shadow-md active:scale-[0.97] transition"
+                  >
+                    Simpan Perubahan
+                  </button>
+                </div>
+
+              </div>
             </div>
           )}
 
