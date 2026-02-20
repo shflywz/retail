@@ -124,3 +124,15 @@
   }
 
 }
+
+.form-field {
+  position: relative;
+}
+
+.react-datepicker-wrapper {
+  width: 100% !important;
+}
+
+.form-field .react-datepicker-wrapper input {
+  width: 100% !important;
+}

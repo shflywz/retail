@@ -1,78 +1,271 @@
 // components/DatePicker.jsx
 import React, { useState, useRef, useEffect } from "react";
-import { DayPicker } from "react-day-picker";
-import "react-day-picker/dist/style.css";
-import { format } from "date-fns";
+import {
+  format,
+  addMonths,
+  subMonths,
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  addDays,
+  isSameMonth,
+  isSameDay,
+} from "date-fns";
+import id from "date-fns/locale/id";
 
 export default function DatePicker({
-  mode = "single", // 'single' atau 'range'
+  mode = "single",
   value = null,
   onChange = () => {},
   label = "",
   placeholder = "Pilih tanggal",
   className = "",
-  maxDate = null, // optional
-  minDate = null, // optional
+  maxDate = null,
+  minDate = null,
+  showTime = false, // enable time picker
 }) {
-  const [selected, setSelected] = useState(value);
   const [showCalendar, setShowCalendar] = useState(false);
-  const ref = useRef(null);
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(value);
+  const [range, setRange] = useState({ from: null, to: null });
+  const [selectedTime, setSelectedTime] = useState({ hours: "00", minutes: "00" });
+  const inputRef = useRef();
 
-  // close calendar if clicked outside
+  // Toggle dropdown calendar
+  const toggleCalendar = () => setShowCalendar((prev) => !prev);
+
+  // Close dropdown if click outside
+  const handleClickOutside = (e) => {
+    if (inputRef.current && !inputRef.current.contains(e.target)) {
+      setShowCalendar(false);
+    }
+  };
+
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (ref.current && !ref.current.contains(event.target)) {
-        setShowCalendar(false);
-      }
-    };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSelect = (val) => {
-    setSelected(val);
+  // Handle date selection
+  const handleDateClick = (day) => {
     if (mode === "single") {
-      onChange(val);
-    } else if (mode === "range") {
-      onChange(val);
+      setSelectedDate(day);
+      if (!showTime) setShowCalendar(false);
+      onChange(day);
+    } else {
+      if (!range.from || (range.from && range.to)) {
+        setRange({ from: day, to: null });
+        onChange({ from: day, to: null });
+      } else if (!range.to) {
+        if (day < range.from) {
+          setRange({ from: day, to: range.from });
+          onChange({ from: day, to: range.from });
+        } else {
+          setRange({ from: range.from, to: day });
+          onChange({ from: range.from, to: day });
+          setShowCalendar(false);
+        }
+      }
     }
-    if (mode === "single") setShowCalendar(false); // auto close single
   };
 
+  // Time picker
+  const handleTimeChange = (e) => {
+    const { name, value } = e.target;
+    setSelectedTime((prev) => ({ ...prev, [name]: value }));
+    if (selectedDate) {
+      const updatedDate = new Date(selectedDate);
+      updatedDate.setHours(Number(name === "hours" ? value : selectedTime.hours));
+      updatedDate.setMinutes(Number(name === "minutes" ? value : selectedTime.minutes));
+      onChange(updatedDate);
+    }
+  };
+
+  const renderTimePicker = () => {
+    if (!showTime || !selectedDate) return null;
+    const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+    const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+
+    return (
+      <div className="flex gap-2 px-4 py-3 border-t border-gray-200">
+        <select
+          name="hours"
+          value={selectedTime.hours}
+          onChange={handleTimeChange}
+          className="w-1/2 border rounded-lg px-2 py-1 focus:outline-none"
+        >
+          {hours.map((h) => (
+            <option key={h} value={h}>{h}</option>
+          ))}
+        </select>
+        <select
+          name="minutes"
+          value={selectedTime.minutes}
+          onChange={handleTimeChange}
+          className="w-1/2 border rounded-lg px-2 py-1 focus:outline-none"
+        >
+          {minutes.map((m) => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </select>
+      </div>
+    );
+  };
+
+  // Header with month/year dropdown
+  const renderHeader = () => {
+    const months = Array.from({ length: 12 }, (_, i) =>
+      format(new Date(2000, i, 1), "MMMM", { locale: id })
+    );
+
+    const currentYear = new Date().getFullYear();
+    const startYear = 1900;
+    const endYear = currentYear + 10;
+    const years = Array.from({ length: endYear - startYear + 1 }, (_, i) => startYear + i);
+
+    return (
+      <div className="flex justify-between items-center px-4 py-3 bg-white border-b border-gray-200 rounded-t-2xl">
+        <button
+          onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+          className="text-gray-500 hover:text-gray-700 transition-colors"
+        >
+          ◀
+        </button>
+
+        <div className="flex gap-2 items-center">
+          <select
+            value={currentMonth.getMonth()}
+            onChange={(e) =>
+              setCurrentMonth(new Date(currentMonth.getFullYear(), Number(e.target.value), 1))
+            }
+            className="text-gray-700 font-semibold bg-transparent border-b-2 border-gray-300 focus:border-blue-400 focus:outline-none transition-colors"
+          >
+            {months.map((month, idx) => (
+              <option key={idx} value={idx}>{month}</option>
+            ))}
+          </select>
+
+          <select
+            value={currentMonth.getFullYear()}
+            onChange={(e) =>
+              setCurrentMonth(new Date(Number(e.target.value), currentMonth.getMonth(), 1))
+            }
+            className="text-gray-700 font-semibold bg-transparent border-b-2 border-gray-300 focus:border-blue-400 focus:outline-none transition-colors"
+          >
+            {years.map((year) => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+          className="text-gray-500 hover:text-gray-700 transition-colors"
+        >
+          ▶
+        </button>
+      </div>
+    );
+  };
+
+  // Render calendar days
+  const renderDays = () => {
+    const monthStart = startOfMonth(currentMonth);
+    const monthEnd = endOfMonth(monthStart);
+    const startDate = startOfWeek(monthStart, { locale: id });
+    const endDate = endOfWeek(monthEnd, { locale: id });
+
+    const rows = [];
+    let days = [];
+    let day = startDate;
+
+    while (day <= endDate) {
+      for (let i = 0; i < 7; i++) {
+        const cloneDay = day;
+        const isDisabled = (minDate && day < minDate) || (maxDate && day > maxDate);
+
+        let isSelected = false;
+        let isInRange = false;
+
+        if (mode === "single") isSelected = selectedDate && isSameDay(day, selectedDate);
+        else {
+          isSelected = (range.from && isSameDay(day, range.from)) || (range.to && isSameDay(day, range.to));
+          if (range.from && range.to && day > range.from && day < range.to) isInRange = true;
+        }
+
+        days.push(
+          <div
+            key={day}
+            onClick={() => !isDisabled && handleDateClick(cloneDay)}
+            className={`
+              flex items-center justify-center w-10 h-10 rounded-lg text-sm font-medium
+              cursor-pointer transition-all
+              ${!isSameMonth(day, monthStart) ? "text-gray-300" : "text-gray-700"}
+              ${isDisabled ? "text-gray-200 cursor-not-allowed" : ""}
+              ${isSelected ? "bg-blue-500 text-white shadow-md" : ""}
+              ${isInRange ? "bg-blue-100" : ""}
+              hover:bg-blue-200
+            `}
+          >
+            {format(day, "d")}
+          </div>
+        );
+        day = addDays(day, 1);
+      }
+      rows.push(<div key={day} className="grid grid-cols-7 gap-1 mt-1">{days}</div>);
+      days = [];
+    }
+    return <div className="p-4">{rows}</div>;
+  };
+
+  // Display value in input
   const displayValue = () => {
-    if (!selected) return "";
-    if (mode === "single") return format(selected, "dd-MM-yyyy");
+    if (mode === "single") {
+      if (!selectedDate) return "";
+      let str = format(selectedDate, "dd-MM-yyyy");
+      if (showTime) str += ` ${selectedTime.hours}:${selectedTime.minutes}`;
+      return str;
+    }
     if (mode === "range") {
-      const from = selected.from ? format(selected.from, "dd-MM-yyyy") : "";
-      const to = selected.to ? format(selected.to, "dd-MM-yyyy") : "";
-      return from || to ? `${from} – ${to}` : "";
+      const from = range.from ? format(range.from, "dd-MM-yyyy") : "";
+      const to = range.to ? format(range.to, "dd-MM-yyyy") : "";
+      return from && to ? `${from} → ${to}` : from;
     }
     return "";
   };
 
   return (
-    <div className={`form-field relative ${className}`} ref={ref}>
+    <div className={`relative w-full ${className}`} ref={inputRef}>
       {label && <label className="form-label text-font-body">{label}</label>}
-      <input
-        type="text"
-        value={displayValue()}
-        placeholder={placeholder}
-        className="form-underline cursor-pointer"
-        readOnly
-        onFocus={() => setShowCalendar(true)}
-      />
+
+      <div
+        onClick={toggleCalendar} // klik di div tetap toggle dropdown
+        className="w-full cursor-pointer flex justify-between items-center bg-white"
+      >
+        <input
+          type="text"
+          value={displayValue() || placeholder} // controlled
+          readOnly
+          className="form-underline cursor-pointer"
+          placeholder={placeholder}
+        />
+      </div>
+
       {showCalendar && (
-        <div className="absolute z-10 mt-1 shadow-lg bg-white rounded-lg p-2">
-          <DayPicker
-            mode={mode}
-            selected={selected}
-            onSelect={handleSelect}
-            disabled={
-              maxDate || minDate
-                ? { before: minDate || undefined, after: maxDate || undefined }
-                : undefined
-            }
-          />
+        <div className="absolute z-50 mt-2 w-80 bg-white rounded-3xl shadow-2xl border border-gray-200">
+          {renderHeader()}
+          <div className="grid grid-cols-7 text-xs text-gray-500 px-4 pt-2">
+            <div>Min</div>
+            <div>Sel</div>
+            <div>Rab</div>
+            <div>Kam</div>
+            <div>Jum</div>
+            <div>Sab</div>
+            <div>Min</div>
+          </div>
+          {renderDays()}
+          {renderTimePicker()}
         </div>
       )}
     </div>

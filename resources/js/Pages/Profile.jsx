@@ -783,7 +783,7 @@ export default function Profile({ user }) {
                     />
                   </div>
 
-                  <div className="form-field relative">
+                  <div className="form-field">
                     <DatePicker
                       mode="single"
                       value={birthDate}
@@ -1056,49 +1056,73 @@ export default function Profile({ user }) {
                           {/* grid */}
                           <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
 
-                            <input
-                              placeholder="Nama lengkap"
-                              value={m.fullname}
-                              onChange={e=>updateMember(type,i,"fullname",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Nama Lengkap</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="Nama Lengkap  . . . . ."
+                                value={m.fullname}
+                                onChange={e=>updateMember(type,i,"fullname",e.target.value)}
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Email"
-                              value={m.email || ""}
-                              onChange={e=>updateMember(type,i,"email",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Email</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="Alamat Email  . . . . ."
+                                value={m.email || ""}
+                                onChange={e=>updateMember(type,i,"email",e.target.value)}
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Telepon"
-                              value={m.phone || ""}
-                              onChange={e=>updateMember(type,i,"phone",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">No. Handphone</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="No. Handphone  . . . . ."
+                                value={m.phone || ""}
+                                onChange={e=>updateMember(type,i,"phone",e.target.value)}
+                              />
+                            </div>
 
-                            <input
-                              type="date"
-                              value={m.birth_date || ""}
-                              onChange={e=>updateMember(type,i,"birth_date",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field relative">
+                              <DatePicker
+                                mode="single"
+                                value={m.birth_date || ""}
+                                onChange={e=>updateMember(type,i,"birth_date",e.target.value)}
+                                label="Tanggal Lahir"
+                                placeholder="Pilih Tanggal Lahir"
+                                maxDate={new Date()}
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Pekerjaan"
-                              value={m.occupation || ""}
-                              onChange={e=>updateMember(type,i,"occupation",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Pekerjaan</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="Pekerjaan  . . . . ."
+                                value={m.occupation || ""}
+                                onChange={e=>updateMember(type,i,"occupation",e.target.value)}
+                              />
+                            </div>
 
-                            <select
-                              value={m.gender}
-                              onChange={e=>updateMember(type,i,"gender",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            >
-                              <option value="M">Laki-laki</option>
-                              <option value="F">Perempuan</option>
-                            </select>
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Gender</label>
+                              <CustomSelect
+                                options={[
+                                  { value: 'M', label: 'Laki-laki' },
+                                  { value: 'F', label: 'Perempuan' }
+                                ]}
+                                value={m.gender ? { value: m.gender, label: m.gender === 'M' ? 'Laki-laki' : 'Perempuan' } : null}
+                                onChange={(selected) => updateMember(type, i, 'gender', selected.value)}
+                                placeholder="Pilih Gender"
+                              />
+                            </div>
 
                             {/* toggle */}
                             <label className="flex items-center gap-3 text-sm text-gray-600 select-none">
@@ -1221,34 +1245,49 @@ export default function Profile({ user }) {
                           {/* grid */}
                           <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
 
-                            <input
-                              placeholder="Institusi"
-                              value={edu.institution}
-                              onChange={e=>updateEducation(type,i,"institution",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Institusi</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="Institusi  . . . . ."
+                                value={edu.institution}
+                                onChange={e=>updateEducation(type,i,"institution",e.target.value)}
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Jurusan"
-                              value={edu.major || ""}
-                              onChange={e=>updateEducation(type,i,"major",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Jurusan</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="Jurusan  . . . . ."
+                                value={edu.major || ""}
+                                onChange={e=>updateEducation(type,i,"major",e.target.value)}
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Gelar"
-                              value={edu.degree || ""}
-                              onChange={e=>updateEducation(type,i,"degree",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Gelar</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="Gelar  . . . . ."
+                                value={edu.degree || ""}
+                                onChange={e=>updateEducation(type,i,"degree",e.target.value)}
+                              />
+                            </div>
 
-                            <input
-                              type="number"
-                              placeholder="IPK"
-                              value={edu.gpa || ""}
-                              onChange={e=>updateEducation(type,i,"gpa",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">IPK</label>
+                              <input
+                                type="number"
+                                className="form-underline"
+                                placeholder="IPK  . . . . ."
+                                value={edu.gpa || ""}
+                                onChange={e=>updateEducation(type,i,"gpa",e.target.value)}
+                              />
+                            </div>
 
                             <input
                               type="number"
@@ -1702,7 +1741,7 @@ export default function Profile({ user }) {
 
               <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
                 <h3 className="text-lg font-semibold text-font-desc mb-6">
-                  Privasi & Akun
+                  Keamanan & Privasi
                 </h3>
               </div>
 
