@@ -148,6 +148,7 @@ export default function Profile({ user }) {
     { key: "family", label: "Keluarga", icon: mdiIcons.mdiAccountGroup },
     { key: "education", label: "Pendidikan", icon: mdiIcons.mdiSchool },
     { key: "work", label: "Pekerjaan", icon: mdiIcons.mdiBriefcase },
+    { key: "document", label: "Dokumen", icon: mdiIcons.mdiFile },
     { key: "settings", label: "Pengaturan", icon: mdiIcons.mdiCog },
   ];
 
@@ -378,6 +379,188 @@ export default function Profile({ user }) {
       ...prev,
       [type]: prev[type].filter((_, i) => i !== index)
     }));
+  };
+
+  const [educationData, setEducationData] = useState({
+    course: [],
+    junior: [],
+    master: [],
+    senior: [],
+    diploma: [],
+    bachelor: [],
+    doctorate: [],
+    elementary: [],
+    certification: []
+  });
+
+  const educationLabels = {
+    elementary: "SD",
+    junior: "SMP",
+    senior: "SMA",
+    diploma: "Diploma",
+    bachelor: "Sarjana",
+    master: "Magister",
+    doctorate: "Doktor",
+    course: "Kursus",
+    certification: "Sertifikasi"
+  };
+
+  const emptyEdu = {
+    institution: "",
+    degree: "",
+    major: "",
+    start_year: "",
+    end_year: "",
+    gpa: "",
+    notes: "",
+    certificate_url: "",
+    is_graduated: true
+  };
+
+  const addEducation = (type) => {
+    setEducationData(prev => ({
+      ...prev,
+      [type]: [...prev[type], { ...emptyEdu }]
+    }));
+  };
+
+  const updateEducation = (type, i, field, value) => {
+    setEducationData(prev => {
+      const copy = [...prev[type]];
+      copy[i][field] = value;
+      return { ...prev, [type]: copy };
+    });
+  };
+
+  const removeEducation = (type, i) => {
+    setEducationData(prev => {
+      const copy = [...prev[type]];
+      copy.splice(i, 1);
+      return { ...prev, [type]: copy };
+    });
+  };
+
+  const [workData, setWorkData] = useState({
+    past: [],
+    current: [],
+    freelance: [],
+    internship: []
+  });
+
+  const workLabels = {
+    current: "Pekerjaan Saat Ini",
+    past: "Riwayat Pekerjaan",
+    freelance: "Freelance",
+    internship: "Magang"
+  };
+
+  const emptyWork = {
+    company: "",
+    position: "",
+    location: "",
+    supervisor: "",
+    reference_phone: "",
+    start_date: "",
+    end_date: "",
+    salary: "",
+    currency: "IDR",
+    employment_type: "fulltime",
+    description: "",
+    notes: ""
+  };
+
+  const addWork = (type) => {
+    setWorkData(prev => ({
+      ...prev,
+      [type]: [...prev[type], { ...emptyWork }]
+    }));
+  };
+
+  const updateWork = (type, i, field, value) => {
+    setWorkData(prev => {
+      const copy = [...prev[type]];
+      copy[i][field] = value;
+      return { ...prev, [type]: copy };
+    });
+  };
+
+  const removeWork = (type, i) => {
+    setWorkData(prev => {
+      const copy = [...prev[type]];
+      copy.splice(i, 1);
+      return { ...prev, [type]: copy };
+    });
+  };
+
+  const [documentData, setDocumentData] = useState({
+    identity: [],
+    passport: [],
+    npwp: [],
+    custom: []
+  });
+
+  const documentLabels = {
+    identity: "Identitas",
+    passport: "Paspor",
+    npwp: "NPWP",
+    custom: "Dokumen Lain"
+  };
+
+  const emptyDocument = {
+    type: "",
+    name: "",
+    number: "",
+    country: "",
+    issued_date: "",
+    expired_date: "",
+    file_url: "",
+    notes: ""
+  };
+
+  const addDocument = (type) => {
+    setDocumentData(prev => ({
+      ...prev,
+      [type]: [...prev[type], { ...emptyDocument }]
+    }));
+  };
+
+  const updateDocument = (type, i, field, value) => {
+    setDocumentData(prev => {
+      const copy = [...prev[type]];
+      copy[i][field] = value;
+      return { ...prev, [type]: copy };
+    });
+  };
+
+  const removeDocument = (type, i) => {
+    setDocumentData(prev => {
+      const copy = [...prev[type]];
+      copy.splice(i, 1);
+      return { ...prev, [type]: copy };
+    });
+  };
+
+  const [documentFiles, setDocumentFiles] = useState({}); // menyimpan File object sementara
+
+  const handleFileUpload = (type, i, file) => {
+    setDocumentFiles(prev => ({ ...prev, [`${type}-${i}`]: file }));
+
+    const tempUrl = URL.createObjectURL(file);
+    updateDocument(type, i, "file_url", tempUrl);
+    updateDocument(type, i, "file_type", file.type); // simpan MIME type
+  };
+
+  // hapus file
+  const removeFile = (type, i) => {
+    // hapus state sementara
+    setDocumentFiles(prev => {
+      const copy = { ...prev };
+      delete copy[`${type}-${i}`];
+      return copy;
+    });
+
+    // hapus file_url
+    updateDocument(type, i, "file_url", "");
   };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -814,23 +997,23 @@ export default function Profile({ user }) {
                           {familyLabels[type]?.charAt(0)}
                         </div>
 
-                        <h4 className="text-lg font-semibold text-gray-800 capitalize tracking-tight">
+                        <h4 className="text-lg font-semibold text-font-header capitalize tracking-tight">
                           {familyLabels[type]}
                         </h4>
                       </div>
 
                       <ActionButtonsCircle
                         icon={mdiIcons.mdiPlus}
-                        bg="bg-gray-300"
-                        color="text-white"
-                        hover="hover:bg-gray-500"
+                        bg="bg-gray-100"
+                        color="text-font-header"
+                        hover="hover:bg-gray-300 hover:text-white"
                         size="xs"
                         onClick={() => addMember(type)}
                       />
                     </div>
 
                     {members.length === 0 && (
-                      <div className="text-sm text-gray-400 italic px-2">
+                      <div className="text-sm text-font-placeholder italic px-2">
                         Belum ada data
                       </div>
                     )}
@@ -941,12 +1124,18 @@ export default function Profile({ user }) {
 
                 {/* save */}
                 <div className="flex justify-end pt-4">
-                  <button
-                    onClick={()=>console.log(familyData)}
-                    className="px-8 py-3 rounded-2xl bg-black text-white font-semibold shadow-md active:scale-[0.97] transition"
-                  >
-                    Simpan Perubahan
-                  </button>
+                  <ActionButtons
+                    size="medium"
+                    buttons={[
+                      {
+                        label: isSubmitting ? "Menyimpan Keluarga..." : "Update Keluarga",
+                        onClick: submitBiodata,
+                        disabled: isSubmitting,
+                        color: "primary",
+                        icon: mdiIcons.mdiContentSave,
+                      },
+                    ]}
+                  />
                 </div>
 
               </div>
@@ -954,26 +1143,532 @@ export default function Profile({ user }) {
           )}
 
           {activeTab === "education" && (
-            <div className="space-y-6">
+            <div className="space-y-8">
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-font-desc mb-6">
+              <div className="bg-white/80 backdrop-blur-xl rounded-[28px] border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.06)] p-8">
+
+                <h3 className="text-2xl font-semibold text-font-header mb-8 tracking-tight">
                   Riwayat Pendidikan
                 </h3>
-              </div>
 
+                {Object.entries(educationData).map(([type, items]) => (
+                  <section key={type} className="mb-12">
+
+                    {/* header */}
+                    <div className="flex items-center justify-between mb-6">
+
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-gray-600 text-sm font-semibold shadow-inner">
+                          {educationLabels[type]?.charAt(0)}
+                        </div>
+
+                        <h4 className="text-lg font-semibold text-font-header tracking-tight">
+                          {educationLabels[type]}
+                        </h4>
+                      </div>
+
+                      <ActionButtonsCircle
+                        icon={mdiIcons.mdiPlus}
+                        bg="bg-gray-100"
+                        color="text-font-header"
+                        hover="hover:bg-gray-300 hover:text-white"
+                        size="xs"
+                        onClick={() => addEducation(type)}
+                      />
+                    </div>
+
+                    {items.length === 0 && (
+                      <div className="text-sm text-font-placeholder italic px-2">
+                        Belum ada data
+                      </div>
+                    )}
+
+                    <div className="space-y-5">
+
+                      {items.map((edu, i) => (
+                        <div
+                          key={i}
+                          className="group rounded-2xl bg-white border border-gray-200 shadow-sm p-6 transition hover:shadow-md"
+                        >
+
+                          {/* top */}
+                          <div className="flex justify-between items-center mb-5">
+                            <span className="text-sm font-semibold text-gray-400">
+                              #{i + 1}
+                            </span>
+
+                            <button
+                              onClick={() => removeEducation(type, i)}
+                              className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+
+
+                          {/* grid */}
+                          <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
+
+                            <input
+                              placeholder="Institusi"
+                              value={edu.institution}
+                              onChange={e=>updateEducation(type,i,"institution",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Jurusan"
+                              value={edu.major || ""}
+                              onChange={e=>updateEducation(type,i,"major",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Gelar"
+                              value={edu.degree || ""}
+                              onChange={e=>updateEducation(type,i,"degree",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              type="number"
+                              placeholder="IPK"
+                              value={edu.gpa || ""}
+                              onChange={e=>updateEducation(type,i,"gpa",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              type="number"
+                              placeholder="Tahun Mulai"
+                              value={edu.start_year || ""}
+                              onChange={e=>updateEducation(type,i,"start_year",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              type="number"
+                              placeholder="Tahun Selesai"
+                              value={edu.end_year || ""}
+                              onChange={e=>updateEducation(type,i,"end_year",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            {/* toggle */}
+                            <label className="flex items-center gap-3 text-sm text-gray-600 select-none">
+
+                              <div className="relative">
+                                <input
+                                  type="checkbox"
+                                  checked={edu.is_graduated}
+                                  onChange={e=>updateEducation(type,i,"is_graduated",e.target.checked)}
+                                  className="sr-only peer"
+                                />
+
+                                <div className="w-11 h-6 rounded-full bg-gray-300 peer-checked:bg-black transition" />
+                                <div className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+                              </div>
+
+                              Lulus
+                            </label>
+
+                            <textarea
+                              placeholder="Catatan tambahan..."
+                              value={edu.notes || ""}
+                              onChange={e=>updateEducation(type,i,"notes",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:col-span-2 resize-none h-[90px]"
+                            />
+
+                          </div>
+                        </div>
+                      ))}
+
+                    </div>
+                  </section>
+                ))}
+
+                {/* save */}
+                <div className="flex justify-end pt-4">
+                  <ActionButtons
+                    size="medium"
+                    buttons={[
+                      {
+                        label: isSubmitting ? "Menyimpan Pendidikan..." : "Update Pendidikan",
+                        onClick: submitBiodata,
+                        disabled: isSubmitting,
+                        color: "primary",
+                        icon: mdiIcons.mdiContentSave,
+                      },
+                    ]}
+                  />
+                </div>
+
+              </div>
             </div>
           )}
 
           {activeTab === "work" && (
-            <div className="space-y-6">
+            <div className="space-y-8">
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-font-desc mb-6">
+              <div className="bg-white/80 backdrop-blur-xl rounded-[28px] border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.06)] p-8">
+
+                <h3 className="text-2xl font-semibold text-font-header mb-8 tracking-tight">
                   Riwayat Pekerjaan
                 </h3>
-              </div>
 
+                {Object.entries(workData).map(([type, jobs]) => (
+                  <section key={type} className="mb-12">
+
+                    {/* header */}
+                    <div className="flex items-center justify-between mb-6">
+
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-gray-600 text-sm font-semibold shadow-inner">
+                          {workLabels[type]?.charAt(0)}
+                        </div>
+
+                        <h4 className="text-lg font-semibold text-font-header tracking-tight">
+                          {workLabels[type]}
+                        </h4>
+                      </div>
+
+                      <ActionButtonsCircle
+                        icon={mdiIcons.mdiPlus}
+                        bg="bg-gray-100"
+                        color="text-font-header"
+                        hover="hover:bg-gray-300 hover:text-white"
+                        size="xs"
+                        onClick={() => addWork(type)}
+                      />
+                    </div>
+
+                    {jobs.length === 0 && (
+                      <div className="text-sm text-font-placeholder italic px-2">
+                        Belum ada data
+                      </div>
+                    )}
+
+                    <div className="space-y-5">
+
+                      {jobs.map((job, i) => (
+                        <div
+                          key={i}
+                          className="group rounded-2xl bg-white border border-gray-200 shadow-sm p-6 transition hover:shadow-md"
+                        >
+
+                          {/* top */}
+                          <div className="flex justify-between items-center mb-5">
+                            <span className="text-sm font-semibold text-gray-400">
+                              #{i + 1}
+                            </span>
+
+                            <button
+                              onClick={() => removeWork(type, i)}
+                              className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+
+
+                          {/* grid */}
+                          <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
+
+                            <input
+                              placeholder="Perusahaan"
+                              value={job.company}
+                              onChange={e=>updateWork(type,i,"company",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Posisi"
+                              value={job.position}
+                              onChange={e=>updateWork(type,i,"position",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Lokasi"
+                              value={job.location}
+                              onChange={e=>updateWork(type,i,"location",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              placeholder="Supervisor"
+                              value={job.supervisor || ""}
+                              onChange={e=>updateWork(type,i,"supervisor",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
+                            />
+
+                            <input
+                              type="date"
+                              value={job.start_date || ""}
+                              onChange={e=>updateWork(type,i,"start_date",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            <input
+                              type="date"
+                              value={job.end_date || ""}
+                              onChange={e=>updateWork(type,i,"end_date",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            <input
+                              type="number"
+                              placeholder="Gaji"
+                              value={job.salary || ""}
+                              onChange={e=>updateWork(type,i,"salary",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            <input
+                              placeholder="Mata uang"
+                              value={job.currency || ""}
+                              onChange={e=>updateWork(type,i,"currency",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            <select
+                              value={job.employment_type || ""}
+                              onChange={e=>updateWork(type,i,"employment_type",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            >
+                              <option value="">Jenis kerja</option>
+                              <option value="fulltime">Fulltime</option>
+                              <option value="parttime">Parttime</option>
+                              <option value="contract">Contract</option>
+                              <option value="freelance">Freelance</option>
+                              <option value="internship">Internship</option>
+                            </select>
+
+                            <input
+                              placeholder="No Referensi"
+                              value={job.reference_phone || ""}
+                              onChange={e=>updateWork(type,i,"reference_phone",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            <textarea
+                              placeholder="Deskripsi pekerjaan..."
+                              value={job.description || ""}
+                              onChange={e=>updateWork(type,i,"description",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:col-span-2 resize-none h-[90px]"
+                            />
+
+                            <textarea
+                              placeholder="Catatan tambahan..."
+                              value={job.notes || ""}
+                              onChange={e=>updateWork(type,i,"notes",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black md:col-span-2 resize-none h-[80px]"
+                            />
+
+                          </div>
+                        </div>
+                      ))}
+
+                    </div>
+                  </section>
+                ))}
+
+                {/* save */}
+                <div className="flex justify-end pt-4">
+                  <ActionButtons
+                    size="medium"
+                    buttons={[
+                      {
+                        label: isSubmitting ? "Menyimpan Pekerjaan..." : "Update Pekerjaan",
+                        onClick: submitBiodata,
+                        disabled: isSubmitting,
+                        color: "primary",
+                        icon: mdiIcons.mdiContentSave,
+                      },
+                    ]}
+                  />
+                </div>
+
+              </div>
+            </div>
+          )}
+
+          {activeTab === "document" && (
+            <div className="space-y-8">
+
+              <div className="bg-white/80 backdrop-blur-xl rounded-[28px] border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.06)] p-8">
+
+                <h3 className="text-2xl font-semibold text-font-header mb-8 tracking-tight">
+                  Kelengkapan Dokumen
+                </h3>
+
+                {Object.entries(documentData).map(([type, docs]) => (
+                  <section key={type} className="mb-12">
+
+                    {/* header */}
+                    <div className="flex items-center justify-between mb-6">
+
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-gray-600 text-sm font-semibold shadow-inner">
+                          {documentLabels[type]?.charAt(0)}
+                        </div>
+
+                        <h4 className="text-lg font-semibold text-font-header tracking-tight">
+                          {documentLabels[type]}
+                        </h4>
+                      </div>
+
+                      <ActionButtonsCircle
+                        icon={mdiIcons.mdiPlus}
+                        bg="bg-gray-100"
+                        color="text-font-header"
+                        hover="hover:bg-gray-300 hover:text-white"
+                        size="xs"
+                        onClick={() => addDocument(type)}
+                      />
+                    </div>
+
+                    {docs.length === 0 && (
+                      <div className="text-sm text-font-placeholder italic px-2">
+                        Belum ada data
+                      </div>
+                    )}
+
+                    <div className="space-y-5">
+
+                      {docs.map((doc, i) => (
+                        <div
+                          key={i}
+                          className="group rounded-2xl bg-white border border-gray-200 shadow-sm p-6 transition hover:shadow-md"
+                        >
+
+                          {/* top */}
+                          <div className="flex justify-between items-center mb-5">
+                            <span className="text-sm font-semibold text-gray-400">
+                              #{i + 1}
+                            </span>
+
+                            <button
+                              onClick={() => removeDocument(type, i)}
+                              className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+
+
+                          {/* grid */}
+                          <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
+
+                            {(type === "identity" || type === "passport") && (
+                              <input
+                                placeholder="Tipe Dokumen"
+                                value={doc.type || ""}
+                                onChange={e=>updateDocument(type,i,"type",e.target.value)}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                              />
+                            )}
+
+                            {type === "custom" && (
+                              <input
+                                placeholder="Nama Dokumen"
+                                value={doc.name || ""}
+                                onChange={e=>updateDocument(type,i,"name",e.target.value)}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                              />
+                            )}
+
+                            <input
+                              placeholder="Nomor Dokumen"
+                              value={doc.number || ""}
+                              onChange={e=>updateDocument(type,i,"number",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            {type === "passport" && (
+                              <input
+                                placeholder="Negara"
+                                value={doc.country || ""}
+                                onChange={e=>updateDocument(type,i,"country",e.target.value)}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                              />
+                            )}
+
+                            <input
+                              type="date"
+                              value={doc.issued_date || ""}
+                              onChange={e=>updateDocument(type,i,"issued_date",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            <input
+                              type="date"
+                              value={doc.expired_date || ""}
+                              onChange={e=>updateDocument(type,i,"expired_date",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                            />
+
+                            <div className="md:col-span-2 space-y-3">
+
+                              {/* Preview */}
+                              {doc.file_url && (
+  <>
+    {doc.file_type.startsWith("image/") && (
+      <img src={doc.file_url} alt="preview" className="w-full h-full object-cover" />
+    )}
+    {doc.file_type === "application/pdf" && (
+      <iframe src={doc.file_url} title="pdf preview" className="w-full h-full" />
+    )}
+  </>
+)}
+
+                              {/* Upload hanya muncul jika file tidak ada */}
+                              {!doc.file_url && (
+                                <label className="flex items-center justify-center w-full rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-sm text-gray-500 cursor-pointer hover:bg-gray-100 transition">
+                                  Upload File
+                                  <input
+                                    type="file"
+                                    accept="image/*,.pdf"
+                                    className="hidden"
+                                    onChange={e => handleFileUpload(type, i, e.target.files[0])}
+                                  />
+                                </label>
+                              )}
+
+                            </div>
+
+                            <textarea
+                              placeholder="Catatan..."
+                              value={doc.notes || ""}
+                              onChange={e=>updateDocument(type,i,"notes",e.target.value)}
+                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black md:col-span-2 resize-none h-[80px]"
+                            />
+
+                          </div>
+                        </div>
+                      ))}
+
+                    </div>
+                  </section>
+                ))}
+
+                {/* save */}
+                <div className="flex justify-end pt-4">
+                  <ActionButtons
+                    size="medium"
+                    buttons={[
+                      {
+                        label: isSubmitting ? "Menyimpan Dokumen..." : "Update Dokumen",
+                        onClick: submitBiodata,
+                        disabled: isSubmitting,
+                        color: "primary",
+                        icon: mdiIcons.mdiContentSave,
+                      },
+                    ]}
+                  />
+                </div>
+
+              </div>
             </div>
           )}
 

@@ -6,12 +6,12 @@ export default function ActionButtonsCircle({
   onClick,
   size = "md",
   bg = "bg-gray-100",
-  color = "text-gray-700",
+  color = "text-gray-600",
   hover = "hover:bg-gray-200",
-  active = "active:scale-90",
+  active = "active:scale-95",
   disabled = false,
-  shadow = "shadow-[0_2px_10px_rgba(0,0,0,0.10)]",
-  ring = "border border-white/60",
+  shadow = "shadow-inner",
+  ring = "",
   className = "",
 }) {
   const sizeMap = {
@@ -35,9 +35,9 @@ export default function ActionButtonsCircle({
       onClick={onClick}
       disabled={disabled}
       className={`
-        relative flex items-center justify-center rounded-full
-        backdrop-blur-md
+        flex items-center justify-center rounded-full
         transition-all duration-200 ease-out
+        active:brightness-95
         ${sizeMap[size]}
         ${bg}
         ${color}
@@ -46,12 +46,6 @@ export default function ActionButtonsCircle({
         ${shadow}
         ${ring}
         ${disabled ? "opacity-40 cursor-not-allowed" : ""}
-        
-        before:absolute before:inset-0 before:rounded-full
-        before:bg-white/40 before:opacity-0
-        active:before:opacity-100
-        before:transition
-        
         ${className}
       `}
     >
