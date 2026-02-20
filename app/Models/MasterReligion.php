@@ -15,12 +15,15 @@ class MasterReligion extends Model
         'name'
     ];
 
-    public static function searchActive($keyword = null, $limit = 10)
+    public static function searchActive($keyword = null, $limit = 10, $id = null)
     {
         return self::query()
             ->where('is_active', true)
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
+            )
+            ->when($id, fn($q) =>
+                $q->where('mrid', $id)
             )
             ->orderBy('name')->limit($limit)
             ->get([

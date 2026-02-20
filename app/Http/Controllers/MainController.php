@@ -224,37 +224,37 @@ class MainController extends Controller
 
     public function getCity(Request $request)
     {
-        return MasterDistrict::searchActive($request->q, 10, $request->country, $request->region);
+        return MasterDistrict::searchActive($request->q, 10, $request->country, $request->region, $request->id);
     }
 
     public function getCountry(Request $request)
     {
-        return MasterCountry::searchActive($request->q);
+        return MasterCountry::searchActive($request->q, 10, $request->id);
     }
 
     public function getReligion(Request $request)
     {
-        return MasterReligion::searchActive($request->q);
+        return MasterReligion::searchActive($request->q, 10, $request->id);
     }
 
     public function getMarrigage(Request $request)
     {
-        return MasterMarriage::searchActive($request->q);
+        return MasterMarriage::searchActive($request->q, 10, $request->id);
     }
 
     public function getRegions(Request $request)
     {
-        return MasterRegions::searchActive($request->q, 10, $request->country);
+        return MasterRegions::searchActive($request->q, 10, $request->country, $request->id);
     }
 
     public function getSubdistrict(Request $request)
     {
-        return MasterSubdistrict::searchActive($request->q, 10, $request->country, $request->region, $request->district);
+        return MasterSubdistrict::searchActive($request->q, 10, $request->country, $request->region, $request->district, $request->id);
     }
 
     public function getVillage(Request $request)
     {
-        return MasterVillage::searchActive($request->q, 10, $request->country, $request->region, $request->district, $request->subdistrict);
+        return MasterVillage::searchActive($request->q, 10, $request->country, $request->region, $request->district, $request->subdistrict, $request->id);
     }
 
 }//END OF CLASS

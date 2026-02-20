@@ -23,7 +23,7 @@ export default function ActionButtons({ buttons = [], size = "medium" }) {
           onClick={btn.onClick}
           disabled={btn.disabled || false}
           className={`
-            flex items-center gap-2 rounded-2xl font-medium
+            flex items-center gap-2 rounded-lg font-medium
             transition-all duration-200 shadow-md
             ${sizeMap[size]}
             ${btn.color === "primary" ? "bg-brand text-white hover:brightness-110" : ""}

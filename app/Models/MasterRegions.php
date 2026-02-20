@@ -16,15 +16,19 @@ class MasterRegions extends Model
         'name'
     ];
 
-    public static function searchActive($keyword = null, $limit = 10, $country = null)
+    public static function searchActive($keyword = null, $limit = 10, $country = null, $id = null)
     {
         return self::query()
             ->where('is_active', true)
-            ->where('mcid', $country)
+            ->when($id,
+                fn ($q) => $q->where('idmr', $id),
+                fn ($q) => $q->where('mcid', $country)
+            )
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )
-            ->orderBy('name')->limit($limit)
+            ->orderBy('name')
+            ->limit($limit)
             ->get([
                 'mrid as value',
                 'name as label'

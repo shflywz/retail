@@ -9,6 +9,7 @@ import CustomSelect from "@/Components/CustomSelect";
 import RadioGroup from "@/Components/RadioGroup";
 import {Alert} from "@/Components/Alert";
 import DatePicker from "@/Components/DatePicker";
+import { loadSelectById } from "@/utils/loadSelectById";
 
 export default function Profile({ user }) {
   const defaultUser = { coverColor: "bg-brand" };
@@ -264,13 +265,64 @@ export default function Profile({ user }) {
     };
   }, [imageSrc, avatarPreview, coverPreview]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loaders = [
+      { id: userProfile.birth_place, endpoint: "/district", field: "birthPlace" },
+      { id: userProfile.nationality, endpoint: "/country", field: "country" },
+      { id: userProfile.religion, endpoint: "/religion", field: "religion" },
+      { id: userProfile.marital_status, endpoint: "/marriage", field: "marriage" },
+      { id: userProfile.country, endpoint: "/country", field: "placeCountry" },
+      { id: userProfile.province, endpoint: "/regions", field: "region" },
+      { id: userProfile.city, endpoint: "/district", field: "district" },
+      { id: userProfile.district, endpoint: "/subdistrict", field: "subdistrict" },
+      { id: userProfile.village, endpoint: "/village", field: "village" },
+    ];
+
+    (async () => {
+      const results = await Promise.all(
+        loaders.map(async l => {
+          if (!l.id) return null;
+
+          const res = await loadSelectById({
+            id: l.id,
+            endpoint: l.endpoint,
+            signal: controller.signal
+          });
+
+          return res ? { field: l.field, value: res } : null;
+        })
+      );
+
+      setFormData(prev => {
+        const updated = { ...prev };
+        results.forEach(r => {
+          if (r) updated[r.field] = r.value;
+        });
+        return updated;
+      });
+    })();
+
+    return () => controller.abort();
+  }, [
+    userProfile.birth_place,
+    userProfile.nationality,
+    userProfile.religion,
+    userProfile.marital_status,
+    userProfile.province,
+    userProfile.city,
+    userProfile.district,
+    userProfile.village
+  ]);
+
   const [birthDate, setBirthDate] = useState(
     userProfile.tanggal_lahir ? new Date(userProfile.tanggal_lahir) : null
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const submitProfile = async () => {
+  const submitBiodata = async () => {
     setIsSubmitting(true);
     try {
       const payload = {
@@ -659,42 +711,20 @@ export default function Profile({ user }) {
 
               {/* ACTION */}
               <div className="mt-10 flex justify-end gap-3">
-                    {/* Tombol kiri */}
-                    <div className="flex gap-3">
-                      <ActionButtons
-                        size="medium"
-                        buttons={[
-                          {
-                            label: "Batal",
-                            onClick: () => alert("Update dibatalkan"),
-                            color: "secondary",
-                            icon: mdiIcons.mdiCancel,
-                          },
-                          {
-                            label: "Cari",
-                            onClick: () => alert("Fungsi pencarian dijalankan"),
-                            color: "success",
-                            icon: mdiIcons.mdiMagnify,
-                          },
-                        ]}
-                      />
-                    </div>
-
-                    {/* Tombol kanan */}
-                    <div className="flex gap-3">
-                      <ActionButtons
-                        size="medium"
-                        buttons={[
-                          {
-                            label: isSubmitting ? "Menyimpan..." : "Simpan",
-                            onClick: submitProfile,
-                            disabled: isSubmitting,
-                            color: "primary",
-                            icon: mdiIcons.mdiContentSave,
-                          },
-                        ]}
-                      />
-                    </div>
+                  <div className="flex gap-3">
+                    <ActionButtons
+                      size="medium"
+                      buttons={[
+                        {
+                          label: isSubmitting ? "Menyimpan Biodata..." : "Update Biodata",
+                          onClick: submitBiodata,
+                          disabled: isSubmitting,
+                          color: "primary",
+                          icon: mdiIcons.mdiContentSave,
+                        },
+                      ]}
+                    />
+                  </div>
               </div>
 
             </div>

@@ -18,13 +18,18 @@ class MasterVillage extends Model
         'name'
     ];
 
-    public static function searchActive($keyword = null, $limit = 10, $country = null, $region = null, $district = null, $subdistrict = null)
+    public static function searchActive($keyword = null, $limit = 10, $country = null, $region = null, $district = null, $subdistrict = null, $id = null)
     {
         return self::query()
             ->where('is_active', true)
-            ->where('mrid', $region)
-            ->where('mdid', $district)
-            ->where('msdid', $subdistrict)
+            ->when($id,
+                fn ($q) => $q->where('idmv', $id),
+                fn ($q) => $q->when($region,
+                    fn ($q) => $q->where('mrid', $region),
+                    fn ($q) => $q->where('mdid', $district),
+                    fn ($q) => $q->where('msdid', $subdistrict)
+                )
+            )
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )
