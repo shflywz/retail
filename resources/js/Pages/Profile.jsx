@@ -1281,29 +1281,47 @@ export default function Profile({ user }) {
                             <div className="form-field">
                               <label className="form-label text-font-body">IPK</label>
                               <input
-                                type="number"
+                                type="text"
                                 className="form-underline"
-                                placeholder="IPK  . . . . ."
+                                placeholder="0.00 - 4.00"
                                 value={edu.gpa || ""}
-                                onChange={e=>updateEducation(type,i,"gpa",e.target.value)}
+                                onChange={e => {
+                                  const val = e.target.value;
+                                  // Hanya angka dan maksimal satu titik desimal
+                                  if (/^\d*\.?\d*$/.test(val)) {
+                                    updateEducation(type, i, "gpa", val);
+                                  }
+                                }}
                               />
                             </div>
 
-                            <input
-                              type="number"
-                              placeholder="Tahun Mulai"
-                              value={edu.start_year || ""}
-                              onChange={e=>updateEducation(type,i,"start_year",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Tahun Mulai</label>
+                              <CustomSelect
+                                value={edu.start_year ? { value: edu.start_year, label: edu.start_year } : null}
+                                onChange={val => updateEducation(type, i, "start_year", val?.value || "")}
+                                options={Array.from({ length: 50 }, (_, idx) => {
+                                  const year = new Date().getFullYear() - idx;
+                                  return { value: year, label: year };
+                                })}
+                                placeholder="Tahun Mulai  . . . . ."
+                                isClearable
+                              />
+                            </div>
 
-                            <input
-                              type="number"
-                              placeholder="Tahun Selesai"
-                              value={edu.end_year || ""}
-                              onChange={e=>updateEducation(type,i,"end_year",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Tahun Selesai</label>
+                              <CustomSelect
+                                value={edu.end_year ? { value: edu.end_year, label: edu.end_year } : null}
+                                onChange={val => updateEducation(type, i, "end_year", val?.value || "")}
+                                options={Array.from({ length: 50 }, (_, idx) => {
+                                  const year = new Date().getFullYear() - idx;
+                                  return { value: year, label: year };
+                                })}
+                                placeholder="Tahun Selesai  . . . . ."
+                                isClearable
+                              />
+                            </div>
 
                             {/* toggle */}
                             <label className="flex items-center gap-3 text-sm text-gray-600 select-none">
@@ -1425,47 +1443,73 @@ export default function Profile({ user }) {
                           {/* grid */}
                           <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
 
-                            <input
-                              placeholder="Perusahaan"
-                              value={job.company}
-                              onChange={e=>updateWork(type,i,"company",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Perusahaan</label>
+                              <input
+                                type="text"
+                                value={job.company}
+                                onChange={e=>updateWork(type,i,"company",e.target.value)}
+                                className="form-underline"
+                                placeholder="Perusahaan  . . . . ."
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Posisi"
-                              value={job.position}
-                              onChange={e=>updateWork(type,i,"position",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Posisi</label>
+                              <input
+                                type="text"
+                                value={job.position}
+                                onChange={e=>updateWork(type,i,"position",e.target.value)}
+                                className="form-underline"
+                                placeholder="Posisi  . . . . ."
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Lokasi"
-                              value={job.location}
-                              onChange={e=>updateWork(type,i,"location",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Lokasi</label>
+                              <input
+                                type="text"
+                                value={job.location}
+                                onChange={e=>updateWork(type,i,"location",e.target.value)}
+                                className="form-underline"
+                                placeholder="Lokasi  . . . . ."
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Supervisor"
-                              value={job.supervisor || ""}
-                              onChange={e=>updateWork(type,i,"supervisor",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Supervisor</label>
+                              <input
+                                type="text"
+                                value={job.supervisor || ""}
+                                onChange={e=>updateWork(type,i,"supervisor",e.target.value)}
+                                className="form-underline"
+                                placeholder="Supervisor  . . . . ."
+                              />
+                            </div>
 
-                            <input
-                              type="date"
-                              value={job.start_date || ""}
-                              onChange={e=>updateWork(type,i,"start_date",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field">
+                              <DatePicker
+                                mode="single"
+                                onChange={setBirthDate}
+                                label="Tanggal Mulai"
+                                placeholder="Pilih Tanggal Mulai"
+                                maxDate={new Date()}
+                                value={job.start_date || ""}
+                                onChange={e=>updateWork(type,i,"start_date",e.target.value)}
+                              />
+                            </div>
 
-                            <input
-                              type="date"
-                              value={job.end_date || ""}
-                              onChange={e=>updateWork(type,i,"end_date",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field">
+                              <DatePicker
+                                mode="single"
+                                onChange={setBirthDate}
+                                label="Tanggal Selesai"
+                                placeholder="Pilih Tanggal Selesai"
+                                maxDate={new Date()}
+                                value={job.end_date || ""}
+                                onChange={e=>updateWork(type,i,"end_date",e.target.value)}
+                              />
+                            </div>
 
                             <input
                               type="number"
