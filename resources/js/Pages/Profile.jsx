@@ -382,14 +382,14 @@ export default function Profile({ user }) {
   };
 
   const [educationData, setEducationData] = useState({
-    course: [],
+    elementary: [],
     junior: [],
-    master: [],
     senior: [],
     diploma: [],
     bachelor: [],
+    master: [],
     doctorate: [],
-    elementary: [],
+    course: [],
     certification: []
   });
 
@@ -514,6 +514,7 @@ export default function Profile({ user }) {
     issued_date: "",
     expired_date: "",
     file_url: "",
+    file_type: "",
     notes: ""
   };
 
@@ -540,27 +541,38 @@ export default function Profile({ user }) {
     });
   };
 
-  const [documentFiles, setDocumentFiles] = useState({}); // menyimpan File object sementara
+  const [documentFiles, setDocumentFiles] = useState({});
 
   const handleFileUpload = (type, i, file) => {
     setDocumentFiles(prev => ({ ...prev, [`${type}-${i}`]: file }));
 
-    const tempUrl = URL.createObjectURL(file);
-    updateDocument(type, i, "file_url", tempUrl);
-    updateDocument(type, i, "file_type", file.type); // simpan MIME type
+    setDocumentData(prev => {
+      const copy = [...prev[type]];
+      // revoke URL lama jika ada
+      if (copy[i].file_url) URL.revokeObjectURL(copy[i].file_url);
+
+      copy[i] = {
+        ...copy[i],
+        file_url: URL.createObjectURL(file),
+        file_type: file.type
+      };
+      return { ...prev, [type]: copy };
+    });
   };
 
-  // hapus file
   const removeFile = (type, i) => {
-    // hapus state sementara
     setDocumentFiles(prev => {
       const copy = { ...prev };
       delete copy[`${type}-${i}`];
       return copy;
     });
 
-    // hapus file_url
-    updateDocument(type, i, "file_url", "");
+    setDocumentData(prev => {
+      const copy = [...prev[type]];
+      if (copy[i].file_url) URL.revokeObjectURL(copy[i].file_url);
+      copy[i] = { ...copy[i], file_url: "", file_type: "" };
+      return { ...prev, [type]: copy };
+    });
   };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1611,20 +1623,33 @@ export default function Profile({ user }) {
                             <div className="md:col-span-2 space-y-3">
 
                               {/* Preview */}
-                              {doc.file_url && (
-  <>
-    {doc.file_type.startsWith("image/") && (
-      <img src={doc.file_url} alt="preview" className="w-full h-full object-cover" />
-    )}
-    {doc.file_type === "application/pdf" && (
-      <iframe src={doc.file_url} title="pdf preview" className="w-full h-full" />
-    )}
-  </>
-)}
+                              {doc.file_url ? (
+                                <div className="relative w-full h-auto rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center">
+                                  {doc.file_type.startsWith("image/") && (
+                                    <img
+                                      src={doc.file_url}
+                                      alt="preview"
+                                      className="w-full h-full object-cover"
+                                    />
+                                  )}
+                                  {doc.file_type === "application/pdf" && (
+                                    <iframe
+                                      src={doc.file_url}
+                                      title="pdf preview"
+                                      className="w-full h-full object-cover"
+                                      style={{ minHeight: "600px" }}
+                                    />
+                                  )}
 
-                              {/* Upload hanya muncul jika file tidak ada */}
-                              {!doc.file_url && (
-                                <label className="flex items-center justify-center w-full rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-sm text-gray-500 cursor-pointer hover:bg-gray-100 transition">
+                                  <button
+                                    onClick={() => removeFile(type, i)}
+                                    className="absolute top-2 right-2 text-xs bg-red-800 text-white px-2 py-1 rounded-md"
+                                  >
+                                    Hapus
+                                  </button>
+                                </div>
+                              ) : (
+                                <label className="flex items-center justify-center w-full h-full rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-sm text-gray-500 cursor-pointer hover:bg-gray-100 transition">
                                   Upload File
                                   <input
                                     type="file"
