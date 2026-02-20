@@ -1,4 +1,4 @@
-export default function FullscreenLoader({ text = "Loading...", show = true }) {
+export default function FullscreenLoader({ text = "Mohon Tunggu...", show = true }) {
   return (
     <div
       className={`
@@ -17,14 +17,14 @@ export default function FullscreenLoader({ text = "Loading...", show = true }) {
         {/* dot loader */}
         <div className="flex gap-2">
           <span
-            className="w-2.5 h-2.5 bg-gray-900 rounded-full animate-[dotPulse_1.4s_ease-in-out_infinite]"
+            className="w-2.5 h-2.5 bg-brand rounded-full animate-[dotPulse_1.4s_ease-in-out_infinite]"
             style={{ animationDelay: "-0.32s" }}
           />
           <span
-            className="w-2.5 h-2.5 bg-gray-900 rounded-full animate-[dotPulse_1.4s_ease-in-out_infinite]"
+            className="w-2.5 h-2.5 bg-brand rounded-full animate-[dotPulse_1.4s_ease-in-out_infinite]"
             style={{ animationDelay: "-0.16s" }}
           />
-          <span className="w-2.5 h-2.5 bg-gray-900 rounded-full animate-[dotPulse_1.4s_ease-in-out_infinite]" />
+          <span className="w-2.5 h-2.5 bg-brand rounded-full animate-[dotPulse_1.4s_ease-in-out_infinite]" />
         </div>
 
         {/* text */}

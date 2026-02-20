@@ -745,21 +745,51 @@ export default function Profile({ user }) {
           )}
 
           {activeTab === "family" && (
-            <Card title="Settings">
-              <p className="text-gray-700">Informasi Keluarga</p>
-            </Card>
+            <div className="space-y-6">
+
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+                <h3 className="text-lg font-semibold text-font-desc mb-6">
+                  Informasi Keluarga
+                </h3>
+              </div>
+
+            </div>
           )}
 
           {activeTab === "education" && (
-            <Card title="Reset Password">
-              <p className="text-gray-700">Riwayat Pendidikan</p>
-            </Card>
+            <div className="space-y-6">
+
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+                <h3 className="text-lg font-semibold text-font-desc mb-6">
+                  Riwayat Pendidikan
+                </h3>
+              </div>
+
+            </div>
           )}
 
           {activeTab === "work" && (
-            <Card title="Reset Password">
-              <p className="text-gray-700">Deskripsi Pekerjaan</p>
-            </Card>
+            <div className="space-y-6">
+
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+                <h3 className="text-lg font-semibold text-font-desc mb-6">
+                  Riwayat Pekerjaan
+                </h3>
+              </div>
+
+            </div>
+          )}
+
+          {activeTab === "settings" && (
+            <div className="space-y-6">
+
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+                <h3 className="text-lg font-semibold text-font-desc mb-6">
+                  Privasi & Akun
+                </h3>
+              </div>
+
+            </div>
           )}
 
           <input type="file" accept="image/*" ref={avatarInputRef} className="hidden" onChange={handleAvatarChange} />
