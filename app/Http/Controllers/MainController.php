@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use App\Models\CommonModel;
 use App\Models\UsersBiodata;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use App\Models\{
     MasterDistrict,
     MasterCountry,
@@ -145,12 +145,34 @@ class MainController extends Controller
 
         $profile = $resBiodata[0];
 
+        // Generate signed URLs untuk setiap dokumen
+        if (!empty($profile->data_dokumen)) {
+            $dokumen = json_decode($profile->data_dokumen, true);
+            if (is_array($dokumen)) {
+                foreach ($dokumen as $type => &$items) {
+                    if (is_array($items)) {
+                        foreach ($items as &$item) {
+                            if (!empty($item['file_url'])) {
+                                $item['file_url_signed'] = URL::temporarySignedRoute(
+                                    'profile.document.download',
+                                    now()->addHours(1),
+                                    ['path' => $item['file_url']]
+                                );
+                            }
+                        }
+                    }
+                }
+                $profile->data_dokumen = json_encode($dokumen);
+            }
+        }
+
         if (!empty($profile->foto_profil)) {
             $profile->foto_profil = asset(ltrim($profile->foto_profil, '/'));
         }
         if (!empty($profile->foto_sampul)) {
             $profile->foto_sampul = asset(ltrim($profile->foto_sampul, '/'));
         }
+
         return view('content', [
             'path' => '/profile',
             'data' => [
@@ -164,6 +186,90 @@ class MainController extends Controller
         return response()->json(
             $service->update(auth()->user(), $request->validated())
         );
+    }
+
+    public function uploadDocument(Request $request)
+    {
+        try {
+            $request->validate([
+                'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'type' => 'required|string',
+                'doc_id' => 'required|string'
+            ]);
+
+            $user = auth()->user();
+            $file = $request->file('file');
+            $type = $request->input('type');
+            $docId = $request->input('doc_id');
+            $extension = $file->getClientOriginalExtension();
+
+            $filename = "{$type}_{$docId}.{$extension}";
+            $relativePath = "{$user->uaid}/{$filename}";
+
+            Storage::disk('private')->putFileAs($user->uaid, $file, $filename);
+
+            $signedUrl = URL::temporarySignedRoute(
+                'profile.document.download',
+                now()->addHours(1),
+                ['path' => $relativePath]
+            );
+
+            return response()->json([
+                'url' => $signedUrl,
+                'path' => $relativePath
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['error' => $e->errors()], 422);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function downloadDocument(Request $request)
+    {
+        if (!$request->hasValidSignature()) {
+            abort(401, 'Link tidak valid atau sudah kedaluwarsa.');
+        }
+
+        $path = $request->query('path');
+        $user = auth()->user();
+
+        // Gunakan uaid, bukan id
+        if (!str_starts_with($path, $user->uaid . '/')) {
+            abort(403);
+        }
+
+        if (!Storage::disk('private')->exists($path)) {
+            abort(404, 'File tidak ditemukan.');
+        }
+
+        return Storage::disk('private')->response($path);
+    }
+
+    public function getSignedUrl(Request $request)
+    {
+        $request->validate([
+            'path' => 'required|string'
+        ]);
+
+        $path = $request->query('path');
+        $user = auth()->user();
+
+        if (!str_starts_with($path, $user->uaid . '/')) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        if (!Storage::disk('private')->exists($path)) {
+            return response()->json(['error' => 'File not found'], 404);
+        }
+
+        $signedUrl = URL::temporarySignedRoute(
+            'profile.document.download',
+            now()->addHours(1),
+            ['path' => $path]
+        );
+
+        return response()->json(['signed_url' => $signedUrl]);
     }
 
     public function uploadAvatar(Request $request)

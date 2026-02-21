@@ -355,6 +355,12 @@ export default function Profile({ user }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (activeTab === 'document') {
+      loadSignedUrls();
+    }
+  }, [activeTab]);
+
   const [birthDate, setBirthDate] = useState(
     userProfile.tanggal_lahir ? new Date(userProfile.tanggal_lahir) : null
   );
@@ -605,7 +611,7 @@ export default function Profile({ user }) {
         if (!Array.isArray(items)) items = [items];
 
         acc[type] = items.map(d => ({
-          id: crypto.randomUUID(),
+          id: d.id || crypto.randomUUID(), // pakai ID asli jika ada
           type: d.type || "",
           name: d.name || "",
           number: d.number || "",
@@ -613,6 +619,7 @@ export default function Profile({ user }) {
           issued_date: d.issued_date || "",
           expired_date: d.expired_date || "",
           file_url: d.file_url || "",
+          file_url_signed: d.file_url_signed || "",
           file_type: d.file_type || "",
           notes: d.notes || ""
         }));
@@ -650,11 +657,18 @@ export default function Profile({ user }) {
   };
 
   const handleFileUpload = (type, id, file) => {
+    // Daftar tipe yang diizinkan
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+    if (!allowedTypes.includes(file.type)) {
+      Alert('error', 'Tipe file tidak didukung. Gunakan JPG, JPEG, PNG, atau PDF.');
+      return;
+    }
+
     setDocumentFiles(prev => ({ ...prev, [`${type}-${id}`]: file }));
     setDocumentData(prev => ({
       ...prev,
       [type]: prev[type].map(d => d.id === id
-        ? { ...d, file_url: URL.createObjectURL(file), file_type: file.type }
+        ? { ...d, file_url: URL.createObjectURL(file), file_url_signed: null, file_type: file.type }
         : d
       )
     }));
@@ -669,7 +683,7 @@ export default function Profile({ user }) {
 
     setDocumentData(prev => ({
       ...prev,
-      [type]: prev[type].map(d => d.id === id ? { ...d, file_url: "", file_type: "" } : d)
+      [type]: prev[type].map(d => d.id === id ? { ...d, file_url: "", file_url_signed: "", file_type: "" } : d)
     }));
   };
 
@@ -682,6 +696,45 @@ export default function Profile({ user }) {
           : doc
       )
     }));
+  };
+
+  const loadSignedUrls = async () => {
+    const promises = [];
+    const newDocData = JSON.parse(JSON.stringify(documentData)); // deep copy
+
+    Object.entries(documentData).forEach(([type, docs]) => {
+      docs.forEach(doc => {
+        if (doc.file_url && !doc.file_url_signed) {
+          promises.push(
+            fetch(`/profile/document/getsignedurl?path=${encodeURIComponent(doc.file_url)}`, {
+              credentials: 'include',
+              headers: {
+                'X-CSRF-TOKEN': window.parent.document.querySelector('meta[name="csrf-token"]')?.content,
+              }
+            })
+            .then(async res => {
+              if (!res.ok) {
+                const text = await res.text();
+                throw new Error(text);
+              }
+              return res.json();
+            })
+            .then(data => {
+              if (data.signed_url) {
+                const index = newDocData[type].findIndex(d => d.id === doc.id);
+                if (index !== -1) {
+                  newDocData[type][index].file_url_signed = data.signed_url;
+                }
+              }
+            })
+            .catch(err => console.error('Gagal load signed URL untuk', doc.file_url, err))
+          );
+        }
+      });
+    });
+
+    await Promise.allSettled(promises);
+    setDocumentData(newDocData);
   };
 
   const formatDateDMY = (date) => {
@@ -771,23 +824,121 @@ export default function Profile({ user }) {
   };
 
   const submitBiodata = async () => {
-    const payload = buildPayload();
-    if (!payload) {
-      return Alert("warning", "Data belum lengkap");
-    }
-
     const confirmed = await Confirm({
       title: "Simpan Perubahan Data ?",
       html: "Pastikan data-data yang diinput telah benar, klik <b>Simpan</b> untuk melanjutkan proses.",
       confirmButtonText: "Simpan",
       cancelButtonText: "Batal",
     });
-
     if (!confirmed) return;
 
     setIsSubmitting(true);
 
     try {
+      let payload;
+
+      if (activeTab === "document") {
+        const uploadTasks = [];
+
+        // Cek CSRF token
+        const csrfToken = window.parent.document.querySelector('meta[name="csrf-token"]')?.content;
+        if (!csrfToken) {
+          throw new Error('CSRF token tidak ditemukan');
+        }
+
+        Object.entries(documentData).forEach(([type, docs]) => {
+          docs.forEach(doc => {
+            const fileKey = `${type}-${doc.id}`;
+            const file = documentFiles[fileKey];
+            if (file) {
+              const formData = new FormData();
+              formData.append('file', file);
+              formData.append('type', type);
+              formData.append('doc_id', doc.id);
+
+              uploadTasks.push(
+                fetch('/profile/document', {
+                  method: 'POST',
+                  credentials: 'include',
+                  headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                  },
+                  body: formData,
+                })
+                .then(async res => {
+                  const text = await res.text();
+                  console.log('Upload response text:', text);
+                  if (!res.ok) {
+                    // Coba parse error dari JSON
+                    try {
+                      const errData = JSON.parse(text);
+                      throw new Error(errData.error || errData.message || 'Upload gagal');
+                    } catch {
+                      throw new Error(text || 'Upload gagal');
+                    }
+                  }
+                  try {
+                    return JSON.parse(text);
+                  } catch (e) {
+                    console.error('Gagal parse JSON. Response:', text);
+                    throw new Error('Server tidak mengembalikan JSON. Lihat console.');
+                  }
+                })
+                .then(data => ({ id: doc.id, signedUrl: data.url, path: data.path }))
+                .catch(err => {
+                  console.error(`Upload error untuk dokumen ${doc.id}:`, err);
+                  Alert('error', `Gagal upload file: ${err.message}`);
+                  return null; // Tandai gagal
+                })
+              );
+            }
+          });
+        });
+
+        // Gunakan Promise.allSettled agar tidak mengganggu task lain
+        const results = await Promise.allSettled(uploadTasks);
+        const successfulUploads = results
+          .filter(r => r.status === 'fulfilled' && r.value !== null)
+          .map(r => r.value);
+
+        // Jika tidak ada yang berhasil sama sekali, hentikan proses
+        if (successfulUploads.length === 0 && uploadTasks.length > 0) {
+          throw new Error('Tidak ada file yang berhasil diupload');
+        }
+
+        const signedUrlMap = new Map(successfulUploads.map(r => [r.id, r.signedUrl]));
+        const pathMap = new Map(successfulUploads.map(r => [r.id, r.path]));
+
+        const updatedDocumentData = {};
+        Object.entries(documentData).forEach(([type, docs]) => {
+          updatedDocumentData[type] = docs.map(doc => {
+            if (signedUrlMap.has(doc.id)) {
+              return {
+                ...doc,
+                file_url: pathMap.get(doc.id),
+                file_url_signed: signedUrlMap.get(doc.id),
+                file_type: doc.file?.type || doc.file_type,
+              };
+            }
+            return doc;
+          });
+        });
+
+        payload = {
+          type: "document",
+          data: updatedDocumentData,
+        };
+
+        var newDocData = updatedDocumentData;
+        var uploadedIds = new Set(signedUrlMap.keys());
+      } else {
+        payload = buildPayload();
+        if (!payload) {
+          throw new Error("Data belum lengkap");
+        }
+      }
+
+      // Kirim data utama ke server
       const res = await fetch("/profile", {
         method: "PATCH",
         credentials: "include",
@@ -795,28 +946,45 @@ export default function Profile({ user }) {
           "Content-Type": "application/json",
           "Accept": "application/json",
           "X-Requested-With": "XMLHttpRequest",
-          "X-CSRF-TOKEN":
-            window.parent.document
-              .querySelector('meta[name="csrf-token"]')
-              ?.content,
+          "X-CSRF-TOKEN": window.parent.document.querySelector('meta[name="csrf-token"]')?.content,
         },
         body: JSON.stringify(payload),
       });
 
       const data = await res.json().catch(() => null);
-
       if (!res.ok) {
         throw new Error(data?.message || "Request gagal");
       }
 
-      await Alert("success", { 
-        html: "Data berhasil <b>diperbarui</b>!" 
-      });
+      // Jika sukses dan tab document, perbarui state
+      if (activeTab === "document") {
+        setDocumentData(newDocData);
+        setDocumentFiles(prev => {
+          const next = { ...prev };
+          uploadedIds.forEach(id => {
+            Object.keys(next).forEach(key => {
+              if (key.endsWith(`-${id}`)) delete next[key];
+            });
+          });
+          return next;
+        });
+
+        Object.values(documentData).forEach(docs => {
+          docs.forEach(doc => {
+            if (uploadedIds.has(doc.id) && doc.file_url?.startsWith("blob:")) {
+              URL.revokeObjectURL(doc.file_url);
+            }
+          });
+        });
+
+        // Muat ulang signed URL untuk dokumen yang mungkin belum punya
+        loadSignedUrls();
+      }
+
+      await Alert("success", { html: "Data berhasil <b>diperbarui</b>!" });
     } catch (err) {
       console.error(err);
-      await Alert("error", { 
-        html: err.message || "Gagal update data" 
-      });
+      await Alert("error", { html: err.message || "Gagal update data" });
     } finally {
       setIsSubmitting(false);
     }
@@ -2011,7 +2179,7 @@ export default function Profile({ user }) {
                                   loadOptions={fetchCountry}
                                   value={doc.country ? { label: doc.country, value: doc.countryId } : null}
                                   onChange={selectedOption =>
-                                    updateDocument(type, doc.id, "country", selectedOption.value)
+                                    updateDocument(type, doc.id, "country", selectedOption.label)
                                   }
                                   placeholder="Pilih Negara"
                                   noOptionsMessage={() => "Data tidak ditemukan"}
@@ -2042,24 +2210,23 @@ export default function Profile({ user }) {
                             <div className="md:col-span-2 space-y-3">
 
                               {/* Preview */}
-                              {doc.file_url ? (
+                              {doc.file_url_signed || doc.file_url ? (
                                 <div className="relative w-full h-auto rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center">
                                   {doc.file_type.startsWith("image/") && (
                                     <img
-                                      src={doc.file_url}
+                                      src={doc.file_url_signed || doc.file_url}
                                       alt="preview"
                                       className="w-full h-full object-cover"
                                     />
                                   )}
                                   {doc.file_type === "application/pdf" && (
                                     <iframe
-                                      src={doc.file_url}
+                                      src={doc.file_url_signed || doc.file_url}
                                       title="pdf preview"
                                       className="w-full h-full object-cover"
                                       style={{ minHeight: "600px" }}
                                     />
                                   )}
-
                                   <button
                                     onClick={() => removeFile(type, doc.id)}
                                     className="absolute top-2 right-2 text-xs bg-red-800 text-white px-2 py-1 rounded-md"

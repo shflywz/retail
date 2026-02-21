@@ -33,6 +33,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/profile/avatar', [MainController::class, 'uploadAvatar'])->name('profile.avatar');
     Route::patch('/profile', [MainController::class, 'updateProfile'])->name('profile.updateProfile');
     Route::delete('/profile', [MainController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/document', [MainController::class, 'uploadDocument'])->name('profile.document');
+    Route::get('/profile/document/download', [MainController::class, 'downloadDocument'])->name('profile.document.download');
+    Route::get('/profile/document/getsignedurl', [MainController::class, 'getSignedUrl'])->name('profile.document.getsignedurl');
 
     // Master Data
     Route::get('/district', [MainController::class, 'getCity'])->name('getCity');

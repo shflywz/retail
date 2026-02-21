@@ -83,30 +83,6 @@ class ProfileService
             $this->throwInvalidType();
         }
 
-        // Hanya untuk document, pindahkan file ke storage/private
-        if ($section === 'document') {
-            foreach ($data as $docType => &$docs) {
-                foreach ($docs as &$doc) {
-                    if (!empty($doc['file']) && $doc['file'] instanceof \Illuminate\Http\UploadedFile) {
-                        $file = $doc['file'];
-                        $ext = $file->getClientOriginalExtension();
-
-                        // simpan file di storage/private/{user_id}/{type}_{user_id}.{ext}
-                        $path = $file->storeAs(
-                            "private/{$user->id}",
-                            "{$docType}_{$user->id}.{$ext}"
-                        );
-
-                        // ganti file_url dengan path storage
-                        $doc['url'] = $path;
-
-                        // hapus object file supaya JSON tersimpan bersih
-                        unset($doc['file']);
-                    }
-                }
-            }
-        }
-
         $biodata->{$section} = $data;
         $biodata->updated_by = $user->uaid;
         $biodata->save();
