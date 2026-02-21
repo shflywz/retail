@@ -673,6 +673,17 @@ export default function Profile({ user }) {
     }));
   };
 
+  const updateDocument = (type, id, field, value) => {
+    setDocumentData(prev => ({
+      ...prev,
+      [type]: prev[type].map(doc =>
+        doc.id === id
+          ? { ...doc, [field]: value } // update field tertentu
+          : doc
+      )
+    }));
+  };
+
   const formatDateDMY = (date) => {
     if (!date) return null;
 
@@ -1956,52 +1967,77 @@ export default function Profile({ user }) {
                           <div className="grid md:grid-cols-2 gap-x-6 gap-y-5">
 
                             {(type === "identity" || type === "passport") && (
-                              <input
-                                placeholder="Tipe Dokumen"
-                                value={doc.type || ""}
-                                onChange={e=>updateDocument(type,doc.id,"type",e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                              />
+                              <div className="form-field">
+                                <label className="form-label text-font-body">Tipe Dokumen</label>
+                                <input
+                                  type="text"
+                                  className="form-underline"
+                                  placeholder="Tipe Dokumen  . . . . ."
+                                  value={doc.type}
+                                  onChange={e=>updateDocument(type,doc.id,"type",e.target.value)}
+                                />
+                              </div>
                             )}
 
                             {type === "custom" && (
-                              <input
-                                placeholder="Nama Dokumen"
-                                value={doc.name || ""}
-                                onChange={e=>updateDocument(type,doc.id,"name",e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                              />
+                              <div className="form-field">
+                                <label className="form-label text-font-body">Nama Dokumen</label>
+                                <input
+                                  type="text"
+                                  className="form-underline"
+                                  placeholder="Nama Dokumen  . . . . ."
+                                  value={doc.name}
+                                  onChange={e=>updateDocument(type,doc.id,"name",e.target.value)}
+                                />
+                              </div>
                             )}
 
-                            <input
-                              placeholder="Nomor Dokumen"
-                              value={doc.number || ""}
-                              onChange={e=>updateDocument(type,doc.id,"number",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Nomor Dokumen</label>
+                              <input
+                                type="text"
+                                className="form-underline"
+                                placeholder="Nomor Dokumen  . . . . ."
+                                value={doc.number}
+                                onChange={e=>updateDocument(type,doc.id,"number",e.target.value)}
+                              />
+                            </div>
 
                             {type === "passport" && (
-                              <input
-                                placeholder="Negara"
-                                value={doc.country || ""}
-                                onChange={e=>updateDocument(type,doc.id,"country",e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                              />
+                              <div className="form-field">
+                                <label className="form-label text-font-body">Negara</label>
+                                <CustomSelect
+                                  async
+                                  loadOptions={fetchCountry}
+                                  value={doc.country ? { label: doc.country, value: doc.countryId } : null}
+                                  onChange={selectedOption =>
+                                    updateDocument(type, doc.id, "country", selectedOption.value)
+                                  }
+                                  placeholder="Pilih Negara"
+                                  noOptionsMessage={() => "Data tidak ditemukan"}
+                                />
+                              </div>
                             )}
 
-                            <input
-                              type="date"
-                              value={doc.issued_date || ""}
-                              onChange={e=>updateDocument(type,doc.id,"issued_date",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field relative">
+                              <DatePicker
+                                mode="single"
+                                value={doc.issued_date || null}
+                                onChange={date => updateDocument(type, doc.id, "issued_date", date)}
+                                label="Tanggal Terbit"
+                                placeholder="Pilih Tanggal Terbit"
+                              />
+                            </div>
 
-                            <input
-                              type="date"
-                              value={doc.expired_date || ""}
-                              onChange={e=>updateDocument(type,doc.id,"expired_date",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field relative">
+                              <DatePicker
+                                mode="single"
+                                value={doc.expired_date || null}
+                                onChange={date => updateDocument(type, doc.id, "expired_date", date)}
+                                label="Tanggal Kadaluarsa"
+                                placeholder="Pilih Tanggal Kadaluarsa"
+                              />
+                            </div>
 
                             <div className="md:col-span-2 space-y-3">
 
@@ -2045,12 +2081,16 @@ export default function Profile({ user }) {
 
                             </div>
 
-                            <textarea
-                              placeholder="Catatan..."
-                              value={doc.notes || ""}
-                              onChange={e=>updateDocument(type,doc.id,"notes",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black md:col-span-2 resize-none h-[80px]"
-                            />
+                            <div className="form-field lg:col-span-2">
+                              <label className="form-label text-font-body">Catatan</label>
+                              <textarea
+                                rows={2}
+                                onChange={e=>updateDocument(type,doc.id,"notes",e.target.value)}
+                                value={doc.notes || ""}
+                                className="form-underline"
+                                placeholder="Catatan . . . . ."
+                              />
+                            </div>
 
                           </div>
                         </div>

@@ -282,8 +282,33 @@ class ProfileUpdateRequest extends FormRequest
 
                 // ================= DOCUMENT =================
                 'document' => [
-                    '*.name' => ['required','string'],
-                    '*.url' => ['required','url']
+                    'custom' => ['array'],
+                    'custom.*.id' => ['nullable','uuid'],
+                    'custom.*.name' => ['nullable','string','max:255'],
+                    'custom.*.url' => ['nullable','url'],
+                    'custom.*.notes' => ['nullable','string'],
+                    'custom.*.type' => ['nullable','string','max:50'],
+
+                    'identity' => ['array'],
+                    'identity.*.id' => ['nullable','uuid'],
+                    'identity.*.name' => ['nullable','string','max:255'],
+                    'identity.*.url' => ['nullable','url'],
+                    'identity.*.notes' => ['nullable','string'],
+                    'identity.*.type' => ['nullable','string','max:50'],
+
+                    'npwp' => ['array'],
+                    'npwp.*.id' => ['nullable','uuid'],
+                    'npwp.*.name' => ['nullable','string','max:255'],
+                    'npwp.*.url' => ['nullable','url'],
+                    'npwp.*.notes' => ['nullable','string'],
+                    'npwp.*.type' => ['nullable','string','max:50'],
+
+                    'passport' => ['array'],
+                    'passport.*.id' => ['nullable','uuid'],
+                    'passport.*.name' => ['nullable','string','max:255'],
+                    'passport.*.url' => ['nullable','url'],
+                    'passport.*.notes' => ['nullable','string'],
+                    'passport.*.type' => ['nullable','string','max:50'],
                 ],
 
                 default => throw ValidationException::withMessages([
