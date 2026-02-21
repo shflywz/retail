@@ -335,59 +335,20 @@ export default function Profile({ user }) {
     userProfile.tanggal_lahir ? new Date(userProfile.tanggal_lahir) : null
   );
 
-  const [familyData, setFamilyData] = useState(() => {
-    if (!userProfile?.data_keluarga) return {
-      father: [],
-      mother: [],
-      spouse: [],
-      brother: [],
-      sister: [],
-      children: [],
-    };
-
-    try {
-      const dbData = JSON.parse(userProfile.data_keluarga);
-
-      const types = ["father", "mother", "spouse", "brother", "children"];
-      const normalized = {};
-
-      types.forEach(type => {
-        normalized[type] = (dbData[type] || []).map(member => ({
-          id: crypto.randomUUID(),
-          email: member.email || "",
-          notes: member.notes || "",
-          phone: member.phone || "",
-          gender: member.gender || "M",
-          fullname: member.fullname || "",
-          is_alive: member.is_alive ?? true,
-          birth_date: member.birth_date || "",
-          occupation: member.occupation || "",
-        }));
-      });
-
-      return normalized;
-    } catch (err) {
-      console.error("Failed to parse data_keluarga:", err);
-      return {
-        father: [],
-        mother: [],
-        spouse: [],
-        brother: [],
-        sister: [],
-        children: [],
-      };
-    }
-  });
+  // ----- FAMILY DATA -----
+  const familyTypes = ["father", "mother", "spouse", "brother", "sister", "children"];
 
   const familyLabels = {
     father: "Ayah",
     mother: "Ibu",
-    brother: "Saudara",
     spouse: "Suami / Istri",
+    brother: "Saudara",
+    sister: "Saudara",
     children: "Anak"
   };
 
-  const createEmptyMember = (gender = "M") => ({
+  const createEmptyFamilyMember = (gender = "M") => ({
+    id: crypto.randomUUID(),
     email: "",
     notes: "",
     phone: "",
@@ -398,79 +359,55 @@ export default function Profile({ user }) {
     occupation: "",
   });
 
-  const updateMember = (type, index, field, value) => {
-    setFamilyData(prev => {
-      const copy = { ...prev };
-      copy[type][index][field] = value;
-      return { ...copy };
-    });
-  };
-
-  const addMember = (type, gender) => {
-    setFamilyData(prev => ({
-      ...prev,
-      [type]: [...prev[type], createEmptyMember(gender)]
-    }));
-  };
-
-  const removeMember = (type, index) => {
-    setFamilyData(prev => ({
-      ...prev,
-      [type]: prev[type].filter((_, i) => i !== index)
-    }));
-  };
-
-  const [educationData, setEducationData] = useState(() => {
-    if (!userProfile?.data_pendidikan) return {
-      elementary: [],
-      junior: [],
-      senior: [],
-      diploma: [],
-      bachelor: [],
-      master: [],
-      doctorate: [],
-      course: [],
-      certification: []
-    };
+  const [familyData, setFamilyData] = useState(() => {
+    if (!userProfile?.data_keluarga) {
+      return familyTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
+    }
 
     try {
-      const dbData = JSON.parse(userProfile.data_pendidikan);
-
-      const types = ["elementary", "junior", "senior", "diploma", "bachelor", "master", "doctorate", "course", "certification"];
-      const normalized = {};
-
-      types.forEach(type => {
-        normalized[type] = (dbData[type] || []).map(item => ({
-          id: crypto.randomUUID(), // key unik untuk map
-          institution: item.institution || "",
-          degree: item.degree || "",
-          major: item.major || "",
-          start_year: item.start_year || "",
-          end_year: item.end_year || "",
-          gpa: item.gpa ?? "",
-          notes: item.notes || "",
-          certificate_url: item.certificate_url || "",
-          is_graduated: item.is_graduated ?? true
+      const db = JSON.parse(userProfile.data_keluarga);
+      return familyTypes.reduce((acc, type) => {
+        acc[type] = (db[type] || []).map(m => ({
+          id: crypto.randomUUID(),
+          email: m.email || "",
+          notes: m.notes || "",
+          phone: m.phone || "",
+          gender: m.gender || "M",
+          fullname: m.fullname || "",
+          is_alive: m.is_alive ?? true,
+          birth_date: m.birth_date || "",
+          occupation: m.occupation || ""
         }));
-      });
-
-      return normalized;
-    } catch (err) {
-      console.error("Failed to parse data_pendidikan:", err);
-      return {
-        elementary: [],
-        junior: [],
-        senior: [],
-        diploma: [],
-        bachelor: [],
-        master: [],
-        doctorate: [],
-        course: [],
-        certification: []
-      };
+        return acc;
+      }, {});
+    } catch {
+      return familyTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
     }
   });
 
+  const addFamilyMember = (type, gender = "M") => {
+    setFamilyData(prev => ({
+      ...prev,
+      [type]: [...prev[type], createEmptyFamilyMember(gender)]
+    }));
+  };
+
+  const updateFamilyMember = (type, id, field, value) => {
+    setFamilyData(prev => ({
+      ...prev,
+      [type]: prev[type].map(m => m.id === id ? { ...m, [field]: value } : m)
+    }));
+  };
+
+  const removeFamilyMember = (type, id) => {
+    setFamilyData(prev => ({
+      ...prev,
+      [type]: prev[type].filter(m => m.id !== id)
+    }));
+  };
+
+  // ----- EDUCATION DATA -----
+  const educationTypes = ["elementary","junior","senior","diploma","bachelor","master","doctorate","course","certification"];
   const educationLabels = {
     elementary: "SD",
     junior: "SMP",
@@ -483,7 +420,8 @@ export default function Profile({ user }) {
     certification: "Sertifikasi"
   };
 
-  const emptyEdu = {
+  const createEmptyEducation = () => ({
+    id: crypto.randomUUID(),
     institution: "",
     degree: "",
     major: "",
@@ -493,74 +431,56 @@ export default function Profile({ user }) {
     notes: "",
     certificate_url: "",
     is_graduated: true
-  };
+  });
+
+  const [educationData, setEducationData] = useState(() => {
+    if (!userProfile?.data_pendidikan) return educationTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
+
+    try {
+      const db = JSON.parse(userProfile.data_pendidikan);
+      return educationTypes.reduce((acc, type) => {
+        acc[type] = (db[type] || []).map(e => ({
+          id: crypto.randomUUID(),
+          institution: e.institution || "",
+          degree: e.degree || "",
+          major: e.major || "",
+          start_year: e.start_year || "",
+          end_year: e.end_year || "",
+          gpa: e.gpa ?? "",
+          notes: e.notes || "",
+          certificate_url: e.certificate_url || "",
+          is_graduated: e.is_graduated ?? true
+        }));
+        return acc;
+      }, {});
+    } catch {
+      return educationTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
+    }
+  });
 
   const addEducation = (type) => {
     setEducationData(prev => ({
       ...prev,
-      [type]: [...prev[type], { ...emptyEdu }]
+      [type]: [...prev[type], createEmptyEducation()]
     }));
   };
 
-  const updateEducation = (type, i, field, value) => {
-    setEducationData(prev => {
-      const copy = [...prev[type]];
-      copy[i][field] = value;
-      return { ...prev, [type]: copy };
-    });
+  const updateEducation = (type, id, field, value) => {
+    setEducationData(prev => ({
+      ...prev,
+      [type]: prev[type].map(e => e.id === id ? { ...e, [field]: value } : e)
+    }));
   };
 
-  const removeEducation = (type, i) => {
-    setEducationData(prev => {
-      const copy = [...prev[type]];
-      copy.splice(i, 1);
-      return { ...prev, [type]: copy };
-    });
+  const removeEducation = (type, id) => {
+    setEducationData(prev => ({
+      ...prev,
+      [type]: prev[type].filter(e => e.id !== id)
+    }));
   };
 
-  const [workData, setWorkData] = useState(() => {
-    if (!userProfile?.data_pekerjaan) return {
-      past: [],
-      current: [],
-      freelance: [],
-      internship: []
-    };
-
-    try {
-      const dbData = JSON.parse(userProfile.data_pekerjaan);
-      const types = ["past", "current", "freelance", "internship"];
-      const normalized = {};
-
-      types.forEach(type => {
-        normalized[type] = (dbData[type] || []).map(item => ({
-          id: crypto.randomUUID(), // key unik
-          company: item.company || "",
-          position: item.position || "",
-          location: item.location || "",
-          supervisor: item.supervisor || "",
-          reference_phone: item.reference_phone || "",
-          start_date: item.start_date || "",
-          end_date: item.end_date || "",
-          salary: item.salary ?? "",
-          currency: item.currency || "IDR",
-          employment_type: item.employment_type || "fulltime",
-          description: item.description || "",
-          notes: item.notes || ""
-        }));
-      });
-
-      return normalized;
-    } catch (err) {
-      console.error("Failed to parse data_pekerjaan:", err);
-      return {
-        past: [],
-        current: [],
-        freelance: [],
-        internship: []
-      };
-    }
-  });
-
+  // ----- WORK DATA -----
+  const workTypes = ["past","current","freelance","internship"];
   const workLabels = {
     current: "Pekerjaan Saat Ini",
     past: "Riwayat Pekerjaan",
@@ -568,7 +488,8 @@ export default function Profile({ user }) {
     internship: "Magang"
   };
 
-  const emptyWork = {
+  const createEmptyWork = () => ({
+    id: crypto.randomUUID(),
     company: "",
     position: "",
     location: "",
@@ -581,76 +502,53 @@ export default function Profile({ user }) {
     employment_type: "fulltime",
     description: "",
     notes: ""
-  };
+  });
 
-  const addWork = (type) => {
-    setWorkData(prev => ({
-      ...prev,
-      [type]: [...prev[type], { ...emptyWork }]
-    }));
-  };
-
-  const updateWork = (type, i, field, value) => {
-    setWorkData(prev => {
-      const copy = [...prev[type]];
-      copy[i][field] = value;
-      return { ...prev, [type]: copy };
-    });
-  };
-
-  const removeWork = (type, i) => {
-    setWorkData(prev => {
-      const copy = [...prev[type]];
-      copy.splice(i, 1);
-      return { ...prev, [type]: copy };
-    });
-  };
-
-  const [documentData, setDocumentData] = useState(() => {
-    if (!userProfile?.data_dokumen) return {
-      identity: [],
-      passport: [],
-      npwp: [],
-      custom: []
-    };
+  const [workData, setWorkData] = useState(() => {
+    if (!userProfile?.data_pekerjaan) return workTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
 
     try {
-      const dbData = JSON.parse(userProfile.data_dokumen);
-      const types = ["identity", "passport", "npwp", "custom"];
-      const normalized = {};
-
-      types.forEach(type => {
-        let items = dbData[type] || [];
-        
-        // jika objek tunggal, ubah jadi array
-        if (!Array.isArray(items)) items = [items];
-
-        normalized[type] = items.map(item => ({
-          id: crypto.randomUUID(), // key unik
-          type: item.type || "",
-          name: item.name || "",
-          number: item.number || "",
-          country: item.country || "",
-          issued_date: item.issued_date || "",
-          expired_date: item.expired_date || "",
-          file_url: item.file_url || "",
-          file_type: item.file_type || "",
-          notes: item.notes || ""
+      const db = JSON.parse(userProfile.data_pekerjaan);
+      return workTypes.reduce((acc, type) => {
+        acc[type] = (db[type] || []).map(w => ({
+          id: crypto.randomUUID(),
+          company: w.company || "",
+          position: w.position || "",
+          location: w.location || "",
+          supervisor: w.supervisor || "",
+          reference_phone: w.reference_phone || "",
+          start_date: w.start_date || "",
+          end_date: w.end_date || "",
+          salary: w.salary ?? "",
+          currency: w.currency || "IDR",
+          employment_type: w.employment_type || "fulltime",
+          description: w.description || "",
+          notes: w.notes || ""
         }));
-      });
-
-      return normalized;
-    } catch (err) {
-      console.error("Failed to parse data_dokumen:", err);
-      return {
-        identity: [],
-        passport: [],
-        npwp: [],
-        custom: []
-      };
+        return acc;
+      }, {});
+    } catch {
+      return workTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
     }
   });
 
+  const addWork = (type) => {
+    setWorkData(prev => ({ ...prev, [type]: [...prev[type], createEmptyWork()] }));
+  };
+
+  const updateWork = (type, id, field, value) => {
+    setWorkData(prev => ({
+      ...prev,
+      [type]: prev[type].map(w => w.id === id ? { ...w, [field]: value } : w)
+    }));
+  };
+
+  const removeWork = (type, id) => {
+    setWorkData(prev => ({ ...prev, [type]: prev[type].filter(w => w.id !== id) }));
+  };
+
+  // ----- DOCUMENT DATA -----
+  const documentTypes = ["identity","passport","npwp","custom"];
   const documentLabels = {
     identity: "Identitas",
     passport: "Paspor",
@@ -658,7 +556,8 @@ export default function Profile({ user }) {
     custom: "Dokumen Lain"
   };
 
-  const emptyDocument = {
+  const createEmptyDocument = () => ({
+    id: crypto.randomUUID(),
     type: "",
     name: "",
     number: "",
@@ -668,63 +567,84 @@ export default function Profile({ user }) {
     file_url: "",
     file_type: "",
     notes: ""
-  };
+  });
+
+  const [documentData, setDocumentData] = useState(() => {
+    if (!userProfile?.data_dokumen) return documentTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
+
+    try {
+      const db = JSON.parse(userProfile.data_dokumen);
+      return documentTypes.reduce((acc, type) => {
+        let items = db[type] || [];
+        if (!Array.isArray(items)) items = [items];
+
+        acc[type] = items.map(d => ({
+          id: crypto.randomUUID(),
+          type: d.type || "",
+          name: d.name || "",
+          number: d.number || "",
+          country: d.country || "",
+          issued_date: d.issued_date || "",
+          expired_date: d.expired_date || "",
+          file_url: d.file_url || "",
+          file_type: d.file_type || "",
+          notes: d.notes || ""
+        }));
+
+        return acc;
+      }, {});
+    } catch {
+      return documentTypes.reduce((acc, t) => ({ ...acc, [t]: [] }), {});
+    }
+  });
+
+  const [documentFiles, setDocumentFiles] = useState({});
 
   const addDocument = (type) => {
     setDocumentData(prev => ({
       ...prev,
-      [type]: [...prev[type], { ...emptyDocument }]
+      [type]: [
+        ...prev[type],
+        createEmptyDocument() // pastikan panggil fungsi
+      ]
     }));
   };
 
-  const updateDocument = (type, i, field, value) => {
-    setDocumentData(prev => {
-      const copy = [...prev[type]];
-      copy[i][field] = value;
-      return { ...prev, [type]: copy };
-    });
-  };
-
-  const removeDocument = (type, i) => {
-    setDocumentData(prev => {
-      const copy = [...prev[type]];
-      copy.splice(i, 1);
-      return { ...prev, [type]: copy };
-    });
-  };
-
-  const [documentFiles, setDocumentFiles] = useState({});
-
-  const handleFileUpload = (type, i, file) => {
-    setDocumentFiles(prev => ({ ...prev, [`${type}-${i}`]: file }));
-
-    setDocumentData(prev => {
-      const copy = [...prev[type]];
-      // revoke URL lama jika ada
-      if (copy[i].file_url) URL.revokeObjectURL(copy[i].file_url);
-
-      copy[i] = {
-        ...copy[i],
-        file_url: URL.createObjectURL(file),
-        file_type: file.type
-      };
-      return { ...prev, [type]: copy };
-    });
-  };
-
-  const removeFile = (type, i) => {
+  const removeDocument = (type, id) => {
     setDocumentFiles(prev => {
       const copy = { ...prev };
-      delete copy[`${type}-${i}`];
+      delete copy[`${type}-${id}`];
       return copy;
     });
 
-    setDocumentData(prev => {
-      const copy = [...prev[type]];
-      if (copy[i].file_url) URL.revokeObjectURL(copy[i].file_url);
-      copy[i] = { ...copy[i], file_url: "", file_type: "" };
-      return { ...prev, [type]: copy };
+    setDocumentData(prev => ({
+      ...prev,
+      [type]: prev[type].filter(d => d.id !== id)
+    }));
+  };
+
+  const handleFileUpload = (type, id, file) => {
+    setDocumentFiles(prev => ({ ...prev, [`${type}-${id}`]: file }));
+    setDocumentData(prev => ({
+      ...prev,
+      [type]: prev[type].map(d => d.id === id
+        ? { ...d, file_url: URL.createObjectURL(file), file_type: file.type }
+        : d
+      )
+    }));
+  };
+
+  const removeFile = (type, id) => {
+    setDocumentFiles(prev => {
+      const copy = { ...prev };
+      delete copy[`${type}-${id}`];
+      return copy;
     });
+
+    setDocumentData(prev => ({
+      ...prev,
+      [type]: prev[type].map(d => d.id === id ? { ...d, file_url: "", file_type: "" } : d)
+    }));
   };
 
   const formatDateDMY = (date) => {
@@ -1334,7 +1254,7 @@ export default function Profile({ user }) {
                         color="text-font-header"
                         hover="hover:bg-gray-300 hover:text-white"
                         size="xs"
-                        onClick={() => addMember(type)}
+                        onClick={() => addFamilyMember(type)}
                       />
                     </div>
 
@@ -1359,7 +1279,7 @@ export default function Profile({ user }) {
                             </span>
 
                             <button
-                              onClick={() => removeMember(type, i)}
+                              onClick={() => removeFamilyMember(type, m.id)}
                               className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
                             >
                               Hapus
@@ -1548,7 +1468,7 @@ export default function Profile({ user }) {
                             </span>
 
                             <button
-                              onClick={() => removeEducation(type, i)}
+                              onClick={() => removeEducation(type, edu.id)}
                               className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
                             >
                               Hapus
@@ -1746,7 +1666,7 @@ export default function Profile({ user }) {
                             </span>
 
                             <button
-                              onClick={() => removeWork(type, i)}
+                              onClick={() => removeWork(type, job.id)}
                               className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
                             >
                               Hapus
@@ -1956,7 +1876,7 @@ export default function Profile({ user }) {
                             </span>
 
                             <button
-                              onClick={() => removeDocument(type, i)}
+                              onClick={() => removeDocument(type, doc.id)}
                               className="text-xs font-medium text-red-500 opacity-0 group-hover:opacity-100 transition"
                             >
                               Hapus
@@ -1971,7 +1891,7 @@ export default function Profile({ user }) {
                               <input
                                 placeholder="Tipe Dokumen"
                                 value={doc.type || ""}
-                                onChange={e=>updateDocument(type,i,"type",e.target.value)}
+                                onChange={e=>updateDocument(type,doc.id,"type",e.target.value)}
                                 className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                               />
                             )}
@@ -1980,7 +1900,7 @@ export default function Profile({ user }) {
                               <input
                                 placeholder="Nama Dokumen"
                                 value={doc.name || ""}
-                                onChange={e=>updateDocument(type,i,"name",e.target.value)}
+                                onChange={e=>updateDocument(type,doc.id,"name",e.target.value)}
                                 className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                               />
                             )}
@@ -1988,7 +1908,7 @@ export default function Profile({ user }) {
                             <input
                               placeholder="Nomor Dokumen"
                               value={doc.number || ""}
-                              onChange={e=>updateDocument(type,i,"number",e.target.value)}
+                              onChange={e=>updateDocument(type,doc.id,"number",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                             />
 
@@ -1996,7 +1916,7 @@ export default function Profile({ user }) {
                               <input
                                 placeholder="Negara"
                                 value={doc.country || ""}
-                                onChange={e=>updateDocument(type,i,"country",e.target.value)}
+                                onChange={e=>updateDocument(type,doc.id,"country",e.target.value)}
                                 className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                               />
                             )}
@@ -2004,14 +1924,14 @@ export default function Profile({ user }) {
                             <input
                               type="date"
                               value={doc.issued_date || ""}
-                              onChange={e=>updateDocument(type,i,"issued_date",e.target.value)}
+                              onChange={e=>updateDocument(type,doc.id,"issued_date",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                             />
 
                             <input
                               type="date"
                               value={doc.expired_date || ""}
-                              onChange={e=>updateDocument(type,i,"expired_date",e.target.value)}
+                              onChange={e=>updateDocument(type,doc.id,"expired_date",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                             />
 
@@ -2037,7 +1957,7 @@ export default function Profile({ user }) {
                                   )}
 
                                   <button
-                                    onClick={() => removeFile(type, i)}
+                                    onClick={() => removeFile(type, doc.id)}
                                     className="absolute top-2 right-2 text-xs bg-red-800 text-white px-2 py-1 rounded-md"
                                   >
                                     Hapus
@@ -2050,7 +1970,7 @@ export default function Profile({ user }) {
                                     type="file"
                                     accept="image/*,.pdf"
                                     className="hidden"
-                                    onChange={e => handleFileUpload(type, i, e.target.files[0])}
+                                    onChange={e => handleFileUpload(type, doc.id, e.target.files[0])}
                                   />
                                 </label>
                               )}
@@ -2060,7 +1980,7 @@ export default function Profile({ user }) {
                             <textarea
                               placeholder="Catatan..."
                               value={doc.notes || ""}
-                              onChange={e=>updateDocument(type,i,"notes",e.target.value)}
+                              onChange={e=>updateDocument(type,doc.id,"notes",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black md:col-span-2 resize-none h-[80px]"
                             />
 
