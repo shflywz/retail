@@ -335,12 +335,49 @@ export default function Profile({ user }) {
     userProfile.tanggal_lahir ? new Date(userProfile.tanggal_lahir) : null
   );
 
-  const [familyData, setFamilyData] = useState({
-    father: [],
-    mother: [],
-    spouse: [],
-    brother: [],
-    children: [],
+  const [familyData, setFamilyData] = useState(() => {
+    if (!userProfile?.data_keluarga) return {
+      father: [],
+      mother: [],
+      spouse: [],
+      brother: [],
+      sister: [],
+      children: [],
+    };
+
+    try {
+      const dbData = JSON.parse(userProfile.data_keluarga);
+
+      // pastikan semua tipe keluarga ada
+      const types = ["father", "mother", "spouse", "brother", "children"];
+      const normalized = {};
+
+      types.forEach(type => {
+        normalized[type] = (dbData[type] || []).map(member => ({
+          id: crypto.randomUUID(), // key unik untuk map
+          email: member.email || "",
+          notes: member.notes || "",
+          phone: member.phone || "",
+          gender: member.gender || "M",
+          fullname: member.fullname || "",
+          is_alive: member.is_alive ?? true,
+          birth_date: member.birth_date || "",
+          occupation: member.occupation || "",
+        }));
+      });
+
+      return normalized;
+    } catch (err) {
+      console.error("Failed to parse data_keluarga:", err);
+      return {
+        father: [],
+        mother: [],
+        spouse: [],
+        brother: [],
+        sister: [],
+        children: [],
+      };
+    }
   });
 
   const familyLabels = {
@@ -671,7 +708,7 @@ export default function Profile({ user }) {
     }
 
     const confirmed = await Confirm({
-      title: "Simpan Data Biodata ?",
+      title: "Simpan Perubahan Data ?",
       html: "Pastikan data-data yang diinput telah benar, klik <b>Simpan</b> untuk melanjutkan proses.",
       confirmButtonText: "Simpan",
       cancelButtonText: "Batal",
