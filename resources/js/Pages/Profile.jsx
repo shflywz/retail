@@ -348,13 +348,12 @@ export default function Profile({ user }) {
     try {
       const dbData = JSON.parse(userProfile.data_keluarga);
 
-      // pastikan semua tipe keluarga ada
       const types = ["father", "mother", "spouse", "brother", "children"];
       const normalized = {};
 
       types.forEach(type => {
         normalized[type] = (dbData[type] || []).map(member => ({
-          id: crypto.randomUUID(), // key unik untuk map
+          id: crypto.randomUUID(),
           email: member.email || "",
           notes: member.notes || "",
           phone: member.phone || "",
@@ -421,16 +420,55 @@ export default function Profile({ user }) {
     }));
   };
 
-  const [educationData, setEducationData] = useState({
-    elementary: [],
-    junior: [],
-    senior: [],
-    diploma: [],
-    bachelor: [],
-    master: [],
-    doctorate: [],
-    course: [],
-    certification: []
+  const [educationData, setEducationData] = useState(() => {
+    if (!userProfile?.data_pendidikan) return {
+      elementary: [],
+      junior: [],
+      senior: [],
+      diploma: [],
+      bachelor: [],
+      master: [],
+      doctorate: [],
+      course: [],
+      certification: []
+    };
+
+    try {
+      const dbData = JSON.parse(userProfile.data_pendidikan);
+
+      const types = ["elementary", "junior", "senior", "diploma", "bachelor", "master", "doctorate", "course", "certification"];
+      const normalized = {};
+
+      types.forEach(type => {
+        normalized[type] = (dbData[type] || []).map(item => ({
+          id: crypto.randomUUID(), // key unik untuk map
+          institution: item.institution || "",
+          degree: item.degree || "",
+          major: item.major || "",
+          start_year: item.start_year || "",
+          end_year: item.end_year || "",
+          gpa: item.gpa ?? "",
+          notes: item.notes || "",
+          certificate_url: item.certificate_url || "",
+          is_graduated: item.is_graduated ?? true
+        }));
+      });
+
+      return normalized;
+    } catch (err) {
+      console.error("Failed to parse data_pendidikan:", err);
+      return {
+        elementary: [],
+        junior: [],
+        senior: [],
+        diploma: [],
+        bachelor: [],
+        master: [],
+        doctorate: [],
+        course: [],
+        certification: []
+      };
+    }
   });
 
   const educationLabels = {
@@ -480,11 +518,47 @@ export default function Profile({ user }) {
     });
   };
 
-  const [workData, setWorkData] = useState({
-    past: [],
-    current: [],
-    freelance: [],
-    internship: []
+  const [workData, setWorkData] = useState(() => {
+    if (!userProfile?.data_pekerjaan) return {
+      past: [],
+      current: [],
+      freelance: [],
+      internship: []
+    };
+
+    try {
+      const dbData = JSON.parse(userProfile.data_pekerjaan);
+      const types = ["past", "current", "freelance", "internship"];
+      const normalized = {};
+
+      types.forEach(type => {
+        normalized[type] = (dbData[type] || []).map(item => ({
+          id: crypto.randomUUID(), // key unik
+          company: item.company || "",
+          position: item.position || "",
+          location: item.location || "",
+          supervisor: item.supervisor || "",
+          reference_phone: item.reference_phone || "",
+          start_date: item.start_date || "",
+          end_date: item.end_date || "",
+          salary: item.salary ?? "",
+          currency: item.currency || "IDR",
+          employment_type: item.employment_type || "fulltime",
+          description: item.description || "",
+          notes: item.notes || ""
+        }));
+      });
+
+      return normalized;
+    } catch (err) {
+      console.error("Failed to parse data_pekerjaan:", err);
+      return {
+        past: [],
+        current: [],
+        freelance: [],
+        internship: []
+      };
+    }
   });
 
   const workLabels = {
@@ -532,11 +606,49 @@ export default function Profile({ user }) {
     });
   };
 
-  const [documentData, setDocumentData] = useState({
-    identity: [],
-    passport: [],
-    npwp: [],
-    custom: []
+  const [documentData, setDocumentData] = useState(() => {
+    if (!userProfile?.data_dokumen) return {
+      identity: [],
+      passport: [],
+      npwp: [],
+      custom: []
+    };
+
+    try {
+      const dbData = JSON.parse(userProfile.data_dokumen);
+      const types = ["identity", "passport", "npwp", "custom"];
+      const normalized = {};
+
+      types.forEach(type => {
+        let items = dbData[type] || [];
+        
+        // jika objek tunggal, ubah jadi array
+        if (!Array.isArray(items)) items = [items];
+
+        normalized[type] = items.map(item => ({
+          id: crypto.randomUUID(), // key unik
+          type: item.type || "",
+          name: item.name || "",
+          number: item.number || "",
+          country: item.country || "",
+          issued_date: item.issued_date || "",
+          expired_date: item.expired_date || "",
+          file_url: item.file_url || "",
+          file_type: item.file_type || "",
+          notes: item.notes || ""
+        }));
+      });
+
+      return normalized;
+    } catch (err) {
+      console.error("Failed to parse data_dokumen:", err);
+      return {
+        identity: [],
+        passport: [],
+        npwp: [],
+        custom: []
+      };
+    }
   });
 
   const documentLabels = {
