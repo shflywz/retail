@@ -951,7 +951,7 @@ export default function Profile({ user }) {
                         setUserProfile({ ...userProfile, no_hp: onlyNums });
                       }}
                       className="form-underline"
-                      placeholder="Nomor Handphone"
+                      placeholder="Nomor Handphone . . . . ."
                     />
                   </div>
 
@@ -1743,54 +1743,83 @@ export default function Profile({ user }) {
                               />
                             </div>
 
-                            <input
-                              type="number"
-                              placeholder="Gaji"
-                              value={job.salary || ""}
-                              onChange={e=>updateWork(type, job.id,"salary",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Gaji</label>
+                              <input
+                                type="text"
+                                value={job.salary || ""}
+                                onChange={e => {
+                                  // hapus semua karakter selain angka
+                                  const numericValue = e.target.value.replace(/\D/g, "");
+                                  updateWork(type, job.id, "salary", numericValue);
+                                }}
+                                className="form-underline"
+                                placeholder="Gaji . . . . ."
+                              />
+                            </div>
 
-                            <input
-                              placeholder="Mata uang"
-                              value={job.currency || ""}
-                              onChange={e=>updateWork(type, job.id,"currency",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Mata uang</label>
+                              <input
+                                type="text"
+                                value={job.currency || ""}
+                                onChange={e=>updateWork(type, job.id,"currency",e.target.value)}
+                                className="form-underline"
+                                placeholder="Mata uang  . . . . ."
+                              />
+                            </div>
 
-                            <select
-                              value={job.employment_type || ""}
-                              onChange={e=>updateWork(type, job.id,"employment_type",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            >
-                              <option value="">Jenis kerja</option>
-                              <option value="fulltime">Fulltime</option>
-                              <option value="parttime">Parttime</option>
-                              <option value="contract">Contract</option>
-                              <option value="freelance">Freelance</option>
-                              <option value="internship">Internship</option>
-                            </select>
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Jenis Kerja</label>
+                              <select
+                                value={job.employment_type || ""}
+                                onChange={e => updateWork(type, job.id, "employment_type", e.target.value)}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
+                              >
+                                <option value="">Pilih jenis kerja</option>
+                                <option value="fulltime">Fulltime</option>
+                                <option value="parttime">Parttime</option>
+                                <option value="contract">Contract</option>
+                                <option value="freelance">Freelance</option>
+                                <option value="internship">Internship</option>
+                              </select>
+                            </div>
 
-                            <input
-                              placeholder="No Referensi"
-                              value={job.reference_phone || ""}
-                              onChange={e=>updateWork(type, job.id,"reference_phone",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                            />
+                            <div className="form-field">
+                              <label className="form-label text-font-body">No Referensi</label>
+                              <input
+                                type="text"
+                                value={job.reference_phone || ""}
+                                onChange={e => {
+                                  const numericValue = e.target.value.replace(/\D/g, "");
+                                  updateWork(type, job.id, "reference_phone", numericValue);
+                                }}
+                                className="form-underline"
+                                placeholder="No Referensi . . . . ."
+                              />
+                            </div>
 
-                            <textarea
-                              placeholder="Deskripsi pekerjaan..."
-                              value={job.description || ""}
-                              onChange={e=>updateWork(type, job.id,"description",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:col-span-2 resize-none h-[90px]"
-                            />
+                            <div className="form-field lg:col-span-2">
+                              <label className="form-label text-font-body">Deskripsi pekerjaan</label>
+                              <textarea
+                                rows={2}
+                                onChange={e=>updateWork(type, job.id,"description",e.target.value)}
+                                value={job.description || ""}
+                                className="form-underline"
+                                placeholder="Deskripsi pekerjaan . . . . ."
+                              />
+                            </div>
 
-                            <textarea
-                              placeholder="Catatan tambahan..."
-                              value={job.notes || ""}
-                              onChange={e=>updateWork(type, job.id,"notes",e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black md:col-span-2 resize-none h-[80px]"
-                            />
+                            <div className="form-field lg:col-span-2">
+                              <label className="form-label text-font-body">Catatan tambahan</label>
+                              <textarea
+                                rows={2}
+                                onChange={e=>updateWork(type, job.id,"notes",e.target.value)}
+                                value={job.notes || ""}
+                                className="form-underline"
+                                placeholder="Catatan tambahan . . . . ."
+                              />
+                            </div>
 
                           </div>
                         </div>
