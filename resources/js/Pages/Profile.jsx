@@ -49,10 +49,10 @@ export default function Profile({ user }) {
     village: null,
     level: null,
     levelPosition: null,
+    selectedPosition: null,
   });
 
   const [citiesCache, setCitiesCache] = useState({});
-
   
   const fetchJobs = async (query, signal, extra = {}) => {
     const params = new URLSearchParams({ q: query, ...extra });
@@ -304,7 +304,6 @@ export default function Profile({ user }) {
   useEffect(() => {
     const controller = new AbortController();
     let mounted = true;
-
     const loaders = [
       { id: userProfile.birth_place, endpoint: "/district", field: "birthPlace" },
       { id: userProfile.nationality, endpoint: "/country", field: "country" },
@@ -524,7 +523,7 @@ export default function Profile({ user }) {
     end_date: "",
     salary: "",
     currency: "IDR",
-    employment_type: "fulltime",
+    employment_type: "",
     description: "",
     notes: ""
   });
@@ -547,6 +546,7 @@ export default function Profile({ user }) {
           salary: w.salary ?? "",
           currency: w.currency || "IDR",
           employment_type: w.employment_type || "",
+          employment_typeId: w.employment_typeId || "",
           employment_position: w.employment_position || "",
           description: w.description || "",
           notes: w.notes || ""
@@ -1713,13 +1713,44 @@ export default function Profile({ user }) {
                             </div>
 
                             <div className="form-field">
+                              <label className="form-label text-font-body">Jabatan</label>
+                              <CustomSelect
+                                  async
+                                  loadOptions={fetchJobsLevel}
+                                  value={job.employment_type ? { label: job.employment_type, value: job.employment_typeId ?? job.employment_type } : null}
+                                  onChange={(selected) => {
+                                    updateWork(type, job.id, "employment_type", selected?.label || "");
+                                    updateWork(type, job.id, "employment_typeId", typeof selected?.value === "number" ? selected.value : null);
+
+                                    // reset posisi
+                                    updateWork(type, job.id, "employment_position", "");
+                                    updateWork(type, job.id, "employment_positionId", "");
+                                  }}
+                                  placeholder="Pilih Jabatan"
+                                  noOptionsMessage={() => "Data tidak ditemukan"}
+                                />
+                            </div>
+
+                            <div className="form-field">
                               <label className="form-label text-font-body">Posisi</label>
-                              <input
-                                type="text"
-                                value={job.position}
-                                onChange={e=>updateWork(type, job.id,"position",e.target.value)}
-                                className="form-underline"
-                                placeholder="Posisi  . . . . ."
+                              <CustomSelect
+                                key={job.id + "-" + (job.employment_positionId ?? job.employment_position)}
+                                async
+                                loadOptions={(q, s) => {
+                                  if (!job.employment_type && !job.employment_typeId) return Promise.resolve([]);
+                                  return fetchJobsPosition(q, s, { level: job.employment_typeId ?? job.employment_type });
+                                }}
+                                value={
+                                  job.employment_position
+                                    ? { label: job.employment_position, value: job.employment_positionId ?? job.employment_position }
+                                    : null
+                                }
+                                onChange={(selected) => {
+                                  updateWork(type, job.id, "employment_position", selected?.label || "");
+                                  updateWork(type, job.id, "employment_positionId", typeof selected?.value === "number" ? selected.value : null);
+                                }}
+                                placeholder="Pilih Posisi"
+                                noOptionsMessage={() => "Data tidak ditemukan"}
                               />
                             </div>
 
@@ -1790,37 +1821,6 @@ export default function Profile({ user }) {
                                 onChange={e=>updateWork(type, job.id,"currency",e.target.value)}
                                 className="form-underline"
                                 placeholder="Mata uang  . . . . ."
-                              />
-                            </div>
-
-                            <div className="form-field">
-                              <label className="form-label text-font-body">Jabatan</label>
-                              <CustomSelect
-                                async
-                                loadOptions={fetchJobsLevel}
-                                value={job.employment_type ? { label: job.employment_type, value: job.employment_typeId } : null}
-                                onChange={(selected) =>{
-                                  updateWork(type, job.id, "employment_type", selected ? selected.label : "")
-                                  setFormData((prev) => ({...prev,levelPosition: selected ? selected : null,}));
-                                }}
-                                placeholder="Pilih Jabatan"
-                                noOptionsMessage={() => "Data tidak ditemukan"}
-                              />
-                            </div>
-
-                            <div className="form-field">
-                              <label className="form-label text-font-body">Posisi</label>
-                              <CustomSelect
-                                async
-                                loadOptions={(q,s) => fetchJobsPosition(q, s, { level: formData.levelPosition?.value})}
-                                value={job.employment_position ? { label: job.employment_position, value: job.employment_positionId } : null}
-                                onChange={(selected) => {
-                                  console.log();
-                                  updateWork(type,job.id,"employment_position",selected ? selected.label : "");
-                                  setFormData((prev) => ({...prev,levelPosition: selected ? selected : null,}));
-                                }}
-                                placeholder="Pilih Posisi"
-                                noOptionsMessage={() => "Data tidak ditemukan"}
                               />
                             </div>
 
