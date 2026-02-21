@@ -8,14 +8,17 @@ import Icon from "@mdi/react";
 import * as mdiIcons from "@mdi/js";
 import CustomSelect from "@/Components/CustomSelect";
 import RadioGroup from "@/Components/RadioGroup";
-import {Alert} from "@/Components/Alert";
+import { Alert, Confirm, Toast } from "@/Components/Alert";
 import DatePicker from "@/Components/DatePicker";
 import { loadSelectById } from "@/utils/loadSelectById";
 import FullscreenLoader from "@/Components/FullscreenLoader";
 
 export default function Profile({ user }) {
   const defaultUser = { coverColor: "bg-brand" };
-  const userProfile = { ...defaultUser, ...(user?.profile || {}) };
+  const [userProfile, setUserProfile] = useState({
+    ...defaultUser,
+    ...(user?.profile || {})
+  });
 
   const [gender, setGender] = useState(userProfile.gender || "");
 
@@ -235,7 +238,7 @@ export default function Profile({ user }) {
         body: formData, 
         credentials: "include",
         headers: {
-          "X-CSRF-TOKEN": window.parent.document.querySelector('meta[name="isovatechRetail"]')?.content,
+          "X-CSRF-TOKEN": window.parent.document.querySelector('meta[name="csrf-token"]')?.content,
           "Accept": "application/json",
           "X-Requested-With": "XMLHttpRequest",
         },
@@ -575,26 +578,139 @@ export default function Profile({ user }) {
     });
   };
 
+  const formatDateDMY = (date) => {
+    if (!date) return null;
+
+    const d = new Date(date);
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+
+    return `${day}-${month}-${year}`;
+  };
+
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const buildPayload = () => {
+    const pick = (obj, key) => obj?.[key] ?? null;
+    const pickVal = (obj) => obj?.value ?? null;
+    const pickInsert = (obj) => obj?.valueInsert ?? null;
+
+    switch (activeTab) {
+
+      case "biodata":
+        return {
+          type: "biodata",
+          data: {
+
+            // ===== STRING COLUMN =====
+            fullname: pick(userProfile, "nama_lengkap"),
+            nickname: pick(userProfile, "nama_panggilan"),
+            phone: pick(userProfile, "telepon"),
+            mobile: pick(userProfile, "no_hp"),
+            postal_code: pick(userProfile, "kode_pos"),
+            address: pick(userProfile, "alamat"),
+
+            title_prefix: pick(userProfile, "title_prefix"),
+            title_suffix: pick(userProfile, "title_suffix"),
+            blood_type: pick(userProfile, "gol_darah"),
+            bio: pick(userProfile, "bio"),
+
+            // ===== SELECT → FK INTEGER =====
+            birth_place: pickInsert(formData.birthPlace),
+            nationality: pickVal(formData.country),
+            religion: pickVal(formData.religion),
+            marital_status: pickVal(formData.marriage),
+
+            country: pickVal(formData.placeCountry),
+            province: pickInsert(formData.region),
+            city: pickInsert(formData.district),
+            district: pickInsert(formData.subdistrict),
+            village: pickInsert(formData.village),
+
+            // ===== SPECIAL =====
+            birth_date: birthDate ? formatDateDMY(birthDate) : null,
+            gender: gender ?? null,
+          }
+        };
+
+
+      case "family":
+        return {
+          type: "family",
+          data: familyData ?? []
+        };
+
+      case "education":
+        return {
+          type: "education",
+          data: educationData ?? []
+        };
+
+      case "work":
+        return {
+          type: "work",
+          data: workData ?? []
+        };
+
+      case "document":
+        return {
+          type: "document",
+          data: documentData ?? []
+        };
+
+      default:
+        return null;
+    }
+  };
+
   const submitBiodata = async () => {
+    const payload = buildPayload();
+    if (!payload) {
+      return Alert("warning", "Data belum lengkap");
+    }
+
+    const confirmed = await Confirm({
+      title: "Simpan Data Biodata ?",
+      html: "Pastikan data-data yang diinput telah benar, klik <b>Simpan</b> untuk melanjutkan proses.",
+      confirmButtonText: "Simpan",
+      cancelButtonText: "Batal",
+    });
+
+    if (!confirmed) return;
+
     setIsSubmitting(true);
+
     try {
-      const payload = {
-        ...formData,
-        birthDate: formatDateDMY(birthDate),
-        gender,
-      };
-      await fetch("/profile/update", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      const res = await fetch("/profile", {
+        method: "PATCH",
         credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+          "X-CSRF-TOKEN":
+            window.parent.document
+              .querySelector('meta[name="csrf-token"]')
+              ?.content,
+        },
+        body: JSON.stringify(payload),
       });
-      alert("Profile berhasil diperbarui!");
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        throw new Error(data?.message || "Request gagal");
+      }
+
+      await Alert("success", { 
+        html: "Data berhasil <b>diperbarui</b>!" 
+      });
     } catch (err) {
       console.error(err);
-      alert("Gagal update profile");
+      await Alert("error", { 
+        html: err.message || "Gagal update data" 
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -727,6 +843,13 @@ export default function Profile({ user }) {
                     <input
                       type="text"
                       defaultValue={userProfile.nama_lengkap}
+                      onChange={e =>
+                        setUserProfile(prev => ({
+                          ...prev,
+                          nama_lengkap: e.target.value,
+                        }))
+                      }
+                      value={userProfile.nama_lengkap || ""}
                       className="form-underline"
                       placeholder="Nama Lengkap . . . . ."
                     />
@@ -739,6 +862,27 @@ export default function Profile({ user }) {
                       defaultValue={userProfile.nama_panggilan}
                       className="form-underline"
                       placeholder="Nama Panggilan  . . . . ."
+                      value={userProfile.nama_panggilan || ""}
+                      onChange={(e)=>
+                        setUserProfile(prev => ({
+                          ...prev,
+                          nama_panggilan: e.target.value
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label className="form-label text-font-body">Ho. HP</label>
+                    <input
+                      type="text"
+                      value={userProfile.no_hp ?? ""}
+                      onChange={(e) => {
+                        const onlyNums = e.target.value.replace(/\D/g, "");
+                        setUserProfile({ ...userProfile, no_hp: onlyNums });
+                      }}
+                      className="form-underline"
+                      placeholder="Nomor Handphone"
                     />
                   </div>
 
@@ -747,6 +891,13 @@ export default function Profile({ user }) {
                     <input
                       type="email"
                       defaultValue={userProfile.email}
+                      onChange={e =>
+                        setUserProfile(prev => ({
+                          ...prev,
+                          email: e.target.value,
+                        }))
+                      }
+                      value={userProfile.email || ""}
                       className="form-underline"
                       placeholder="Alamat Email  . . . . ."
                     />
@@ -786,7 +937,7 @@ export default function Profile({ user }) {
                   <div className="form-field">
                     <DatePicker
                       mode="single"
-                      value={birthDate}
+                      value={formatDateDMY(birthDate)}
                       onChange={setBirthDate}
                       label="Tanggal Lahir"
                       placeholder="Pilih Tanggal Lahir"
@@ -949,16 +1100,30 @@ export default function Profile({ user }) {
                     <input
                       type="text"
                       defaultValue={userProfile.kode_pos}
+                      onChange={e =>
+                        setUserProfile(prev => ({
+                          ...prev,
+                          kode_pos: e.target.value,
+                        }))
+                      }
+                      value={userProfile.kode_pos || ""}
                       className="form-underline"
                       placeholder="Kode Pos . . . . ."
                     />
                   </div>
 
-                  <div className="form-field">
+                  <div className="form-field lg:col-span-2">
                     <label className="form-label text-font-body">Alamat</label>
                     <textarea
                       rows={2}
                       defaultValue={userProfile.alamat}
+                      onChange={e =>
+                        setUserProfile(prev => ({
+                          ...prev,
+                          alamat: e.target.value,
+                        }))
+                      }
+                      value={userProfile.alamat || ""}
                       className="form-underline"
                       placeholder="Alamat Lengkap . . . . ."
                     />
@@ -1490,7 +1655,6 @@ export default function Profile({ user }) {
                             <div className="form-field">
                               <DatePicker
                                 mode="single"
-                                onChange={setBirthDate}
                                 label="Tanggal Mulai"
                                 placeholder="Pilih Tanggal Mulai"
                                 maxDate={new Date()}
@@ -1502,7 +1666,6 @@ export default function Profile({ user }) {
                             <div className="form-field">
                               <DatePicker
                                 mode="single"
-                                onChange={setBirthDate}
                                 label="Tanggal Selesai"
                                 placeholder="Pilih Tanggal Selesai"
                                 maxDate={new Date()}

@@ -22,19 +22,16 @@ class MasterVillage extends Model
     {
         return self::query()
             ->where('is_active', true)
-            ->when($id,
-                fn ($q) => $q->where('idmv', $id),
-                fn ($q) => $q->when($region,
-                    fn ($q) => $q->where('mrid', $region),
-                    fn ($q) => $q->where('mdid', $district),
-                    fn ($q) => $q->where('msdid', $subdistrict)
-                )
-            )
+            ->when($id, fn ($q) => $q->where('idmv', $id))
+            ->when($region, fn ($q) => $q->where('mrid', $region))
+            ->when($district, fn ($q) => $q->where('mdid', $district))
+            ->when($subdistrict, fn ($q) => $q->where('msdid', $subdistrict))
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )
             ->orderBy('name')->limit($limit)
             ->get([
+                'idmv as valueInsert',
                 'mvid as value',
                 'name as label'
             ]);

@@ -136,3 +136,29 @@
 .form-field .react-datepicker-wrapper input {
   width: 100% !important;
 }
+
+.form-field.full { flex: 0 0 100%; }
+
+.swal2-actions-reverse {
+  display: flex !important;
+  flex-direction: row-reverse !important;
+}
+
+/* Modal lebih kecil */
+.swal-small {
+  width: 40% !important;
+  padding: 1rem 1.5rem !important; /* default agak tebal */
+  font-size: 0.8rem;             /* lebih compact */
+}
+
+.swal-confirm-button {
+  background-color: var(--iv-brand-main) !important; /* contoh hijau */
+  color: white !important;
+  border-radius: 0.3rem;
+  padding: 0.4rem 1rem;
+  font-weight: 500;
+}
+
+.swal-confirm-button:hover {
+  background-color: var(--iv-brand-secondary) !important; /* efek hover */
+}

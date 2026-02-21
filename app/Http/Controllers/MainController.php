@@ -20,6 +20,8 @@ use App\Models\{
     MasterSubdistrict,
     MasterVillage
 };
+use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\ProfileService;
 
 class MainController extends Controller
 {
@@ -152,6 +154,13 @@ class MainController extends Controller
                 'profile' => $profile
             ],
         ]);
+    }
+
+    public function updateProfile(ProfileUpdateRequest $request, ProfileService $service)
+    {
+        return response()->json(
+            $service->update(auth()->user(), $request->validated())
+        );
     }
 
     public function uploadAvatar(Request $request)

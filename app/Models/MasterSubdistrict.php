@@ -21,18 +21,15 @@ class MasterSubdistrict extends Model
     {
         return self::query()
             ->where('is_active', true)
-            ->when($id,
-                fn ($q) => $q->where('idmsd', $id),
-                fn ($q) => $q->when($region,
-                    fn ($q) => $q->where('mrid', $region),
-                    fn ($q) => $q->where('mdid', $district)
-                )
-            )
+            ->when($id, fn ($q) => $q->where('idmsd', $id))
+            ->when($region, fn ($q) => $q->where('mrid', $region))
+            ->when($district, fn ($q) => $q->where('mdid', $district))
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )
             ->orderBy('name')->limit($limit)
             ->get([
+                'idmsd as valueInsert',
                 'msdid as value',
                 'name as label'
             ]);

@@ -20,16 +20,15 @@ class MasterRegions extends Model
     {
         return self::query()
             ->where('is_active', true)
-            ->when($id,
-                fn ($q) => $q->where('idmr', $id),
-                fn ($q) => $q->where('mcid', $country)
-            )
+            ->when($id, fn ($q) => $q->where('idmr', $id))
+            ->when($country, fn ($q) => $q->where('mcid', $country))
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )
             ->orderBy('name')
             ->limit($limit)
             ->get([
+                'idmr as valueInsert',
                 'mrid as value',
                 'name as label'
             ]);

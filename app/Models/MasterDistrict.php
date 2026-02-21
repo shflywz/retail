@@ -20,15 +20,14 @@ class MasterDistrict extends Model
     {
         return self::query()
             ->where('is_active', true)
-            ->when($id,
-                fn ($q) => $q->where('idmd', $id),
-                fn ($q) => $q->where('mrid', $region)
-            )
+            ->when($id, fn ($q) => $q->where('idmd', $id))
+            ->when($region, fn ($q) => $q->where('mrid', $region))
             ->when($keyword, fn($q) =>
                 $q->where('name', 'ilike', "%{$keyword}%")
             )
             ->orderBy('name')->limit($limit)
             ->get([
+                'idmd as valueInsert',
                 'mdid as value',
                 'name as label'
             ]);
