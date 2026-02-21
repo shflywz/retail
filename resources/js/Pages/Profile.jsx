@@ -336,7 +336,7 @@ export default function Profile({ user }) {
   );
 
   // ----- FAMILY DATA -----
-  const familyTypes = ["father", "mother", "spouse", "brother", "sister", "children"];
+  const familyTypes = ["father", "mother", "spouse", "brother", "children"];
 
   const familyLabels = {
     father: "Ayah",
@@ -1297,7 +1297,7 @@ export default function Profile({ user }) {
                                 className="form-underline"
                                 placeholder="Nama Lengkap  . . . . ."
                                 value={m.fullname}
-                                onChange={e=>updateMember(type,i,"fullname",e.target.value)}
+                                onChange={e=>updateFamilyMember(type,m.id,"fullname",e.target.value)}
                               />
                             </div>
 
@@ -1308,7 +1308,7 @@ export default function Profile({ user }) {
                                 className="form-underline"
                                 placeholder="Alamat Email  . . . . ."
                                 value={m.email || ""}
-                                onChange={e=>updateMember(type,i,"email",e.target.value)}
+                                onChange={e=>updateFamilyMember(type,m.id,"email",e.target.value)}
                               />
                             </div>
 
@@ -1319,7 +1319,7 @@ export default function Profile({ user }) {
                                 className="form-underline"
                                 placeholder="No. Handphone  . . . . ."
                                 value={m.phone || ""}
-                                onChange={e=>updateMember(type,i,"phone",e.target.value)}
+                                onChange={e=>updateFamilyMember(type,m.id,"phone",e.target.value)}
                               />
                             </div>
 
@@ -1327,7 +1327,7 @@ export default function Profile({ user }) {
                               <DatePicker
                                 mode="single"
                                 value={m.birth_date || ""}
-                                onChange={e=>updateMember(type,i,"birth_date",e.target.value)}
+                                onChange={e=>updateFamilyMember(type,m.id,"birth_date",e.target.value)}
                                 label="Tanggal Lahir"
                                 placeholder="Pilih Tanggal Lahir"
                                 maxDate={new Date()}
@@ -1341,7 +1341,7 @@ export default function Profile({ user }) {
                                 className="form-underline"
                                 placeholder="Pekerjaan  . . . . ."
                                 value={m.occupation || ""}
-                                onChange={e=>updateMember(type,i,"occupation",e.target.value)}
+                                onChange={e=>updateFamilyMember(type,m.id,"occupation",e.target.value)}
                               />
                             </div>
 
@@ -1353,7 +1353,7 @@ export default function Profile({ user }) {
                                   { value: 'F', label: 'Perempuan' }
                                 ]}
                                 value={m.gender ? { value: m.gender, label: m.gender === 'M' ? 'Laki-laki' : 'Perempuan' } : null}
-                                onChange={(selected) => updateMember(type, i, 'gender', selected.value)}
+                                onChange={(selected) => updateFamilyMember(type, m.id, 'gender', selected.value)}
                                 placeholder="Pilih Gender"
                               />
                             </div>
@@ -1365,7 +1365,7 @@ export default function Profile({ user }) {
                                 <input
                                   type="checkbox"
                                   checked={m.is_alive}
-                                  onChange={e=>updateMember(type,i,"is_alive",e.target.checked)}
+                                  onChange={e=>updateFamilyMember(type,m.id,"is_alive",e.target.checked)}
                                   className="sr-only peer"
                                 />
 
@@ -1380,7 +1380,7 @@ export default function Profile({ user }) {
                             <textarea
                               placeholder="Catatan tambahan..."
                               value={m.notes || ""}
-                              onChange={e=>updateMember(type,i,"notes",e.target.value)}
+                              onChange={e=>updateFamilyMember(type,m.id,"notes",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:col-span-2 resize-none h-[90px]"
                             />
 
@@ -1486,7 +1486,7 @@ export default function Profile({ user }) {
                                 className="form-underline"
                                 placeholder="Institusi  . . . . ."
                                 value={edu.institution}
-                                onChange={e=>updateEducation(type,i,"institution",e.target.value)}
+                                onChange={e=>updateEducation(type, edu.id,"institution",e.target.value)}
                               />
                             </div>
 
@@ -1497,7 +1497,7 @@ export default function Profile({ user }) {
                                 className="form-underline"
                                 placeholder="Jurusan  . . . . ."
                                 value={edu.major || ""}
-                                onChange={e=>updateEducation(type,i,"major",e.target.value)}
+                                onChange={e=>updateEducation(type, edu.id,"major",e.target.value)}
                               />
                             </div>
 
@@ -1508,7 +1508,7 @@ export default function Profile({ user }) {
                                 className="form-underline"
                                 placeholder="Gelar  . . . . ."
                                 value={edu.degree || ""}
-                                onChange={e=>updateEducation(type,i,"degree",e.target.value)}
+                                onChange={e=>updateEducation(type, edu.id,"degree",e.target.value)}
                               />
                             </div>
 
@@ -1523,7 +1523,7 @@ export default function Profile({ user }) {
                                   const val = e.target.value;
                                   // Hanya angka dan maksimal satu titik desimal
                                   if (/^\d*\.?\d*$/.test(val)) {
-                                    updateEducation(type, i, "gpa", val);
+                                    updateEducation(type, edu.id, "gpa", val);
                                   }
                                 }}
                               />
@@ -1533,7 +1533,7 @@ export default function Profile({ user }) {
                               <label className="form-label text-font-body">Tahun Mulai</label>
                               <CustomSelect
                                 value={edu.start_year ? { value: edu.start_year, label: edu.start_year } : null}
-                                onChange={val => updateEducation(type, i, "start_year", val?.value || "")}
+                                onChange={val => updateEducation(type, edu.id, "start_year", val?.value || "")}
                                 options={Array.from({ length: 50 }, (_, idx) => {
                                   const year = new Date().getFullYear() - idx;
                                   return { value: year, label: year };
@@ -1547,7 +1547,7 @@ export default function Profile({ user }) {
                               <label className="form-label text-font-body">Tahun Selesai</label>
                               <CustomSelect
                                 value={edu.end_year ? { value: edu.end_year, label: edu.end_year } : null}
-                                onChange={val => updateEducation(type, i, "end_year", val?.value || "")}
+                                onChange={val => updateEducation(type, edu.id, "end_year", val?.value || "")}
                                 options={Array.from({ length: 50 }, (_, idx) => {
                                   const year = new Date().getFullYear() - idx;
                                   return { value: year, label: year };
@@ -1564,7 +1564,7 @@ export default function Profile({ user }) {
                                 <input
                                   type="checkbox"
                                   checked={edu.is_graduated}
-                                  onChange={e=>updateEducation(type,i,"is_graduated",e.target.checked)}
+                                  onChange={e=>updateEducation(type, edu.id,"is_graduated",e.target.checked)}
                                   className="sr-only peer"
                                 />
 
@@ -1578,7 +1578,7 @@ export default function Profile({ user }) {
                             <textarea
                               placeholder="Catatan tambahan..."
                               value={edu.notes || ""}
-                              onChange={e=>updateEducation(type,i,"notes",e.target.value)}
+                              onChange={e=>updateEducation(type, edu.id,"notes",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:col-span-2 resize-none h-[90px]"
                             />
 
@@ -1682,7 +1682,7 @@ export default function Profile({ user }) {
                               <input
                                 type="text"
                                 value={job.company}
-                                onChange={e=>updateWork(type,i,"company",e.target.value)}
+                                onChange={e=>updateWork(type, job.id,"company",e.target.value)}
                                 className="form-underline"
                                 placeholder="Perusahaan  . . . . ."
                               />
@@ -1693,7 +1693,7 @@ export default function Profile({ user }) {
                               <input
                                 type="text"
                                 value={job.position}
-                                onChange={e=>updateWork(type,i,"position",e.target.value)}
+                                onChange={e=>updateWork(type, job.id,"position",e.target.value)}
                                 className="form-underline"
                                 placeholder="Posisi  . . . . ."
                               />
@@ -1704,7 +1704,7 @@ export default function Profile({ user }) {
                               <input
                                 type="text"
                                 value={job.location}
-                                onChange={e=>updateWork(type,i,"location",e.target.value)}
+                                onChange={e=>updateWork(type, job.id,"location",e.target.value)}
                                 className="form-underline"
                                 placeholder="Lokasi  . . . . ."
                               />
@@ -1715,7 +1715,7 @@ export default function Profile({ user }) {
                               <input
                                 type="text"
                                 value={job.supervisor || ""}
-                                onChange={e=>updateWork(type,i,"supervisor",e.target.value)}
+                                onChange={e=>updateWork(type, job.id,"supervisor",e.target.value)}
                                 className="form-underline"
                                 placeholder="Supervisor  . . . . ."
                               />
@@ -1728,7 +1728,7 @@ export default function Profile({ user }) {
                                 placeholder="Pilih Tanggal Mulai"
                                 maxDate={new Date()}
                                 value={job.start_date || ""}
-                                onChange={e=>updateWork(type,i,"start_date",e.target.value)}
+                                onChange={e=>updateWork(type, job.id,"start_date",e.target.value)}
                               />
                             </div>
 
@@ -1739,7 +1739,7 @@ export default function Profile({ user }) {
                                 placeholder="Pilih Tanggal Selesai"
                                 maxDate={new Date()}
                                 value={job.end_date || ""}
-                                onChange={e=>updateWork(type,i,"end_date",e.target.value)}
+                                onChange={e=>updateWork(type, job.id,"end_date",e.target.value)}
                               />
                             </div>
 
@@ -1747,20 +1747,20 @@ export default function Profile({ user }) {
                               type="number"
                               placeholder="Gaji"
                               value={job.salary || ""}
-                              onChange={e=>updateWork(type,i,"salary",e.target.value)}
+                              onChange={e=>updateWork(type, job.id,"salary",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                             />
 
                             <input
                               placeholder="Mata uang"
                               value={job.currency || ""}
-                              onChange={e=>updateWork(type,i,"currency",e.target.value)}
+                              onChange={e=>updateWork(type, job.id,"currency",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                             />
 
                             <select
                               value={job.employment_type || ""}
-                              onChange={e=>updateWork(type,i,"employment_type",e.target.value)}
+                              onChange={e=>updateWork(type, job.id,"employment_type",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                             >
                               <option value="">Jenis kerja</option>
@@ -1774,21 +1774,21 @@ export default function Profile({ user }) {
                             <input
                               placeholder="No Referensi"
                               value={job.reference_phone || ""}
-                              onChange={e=>updateWork(type,i,"reference_phone",e.target.value)}
+                              onChange={e=>updateWork(type, job.id,"reference_phone",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
                             />
 
                             <textarea
                               placeholder="Deskripsi pekerjaan..."
                               value={job.description || ""}
-                              onChange={e=>updateWork(type,i,"description",e.target.value)}
+                              onChange={e=>updateWork(type, job.id,"description",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:col-span-2 resize-none h-[90px]"
                             />
 
                             <textarea
                               placeholder="Catatan tambahan..."
                               value={job.notes || ""}
-                              onChange={e=>updateWork(type,i,"notes",e.target.value)}
+                              onChange={e=>updateWork(type, job.id,"notes",e.target.value)}
                               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black md:col-span-2 resize-none h-[80px]"
                             />
 
