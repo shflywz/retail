@@ -47,9 +47,34 @@ export default function Profile({ user }) {
     district: null,
     subdistrict: null,
     village: null,
+    level: null,
+    levelPosition: null,
   });
 
   const [citiesCache, setCitiesCache] = useState({});
+
+  
+  const fetchJobs = async (query, signal, extra = {}) => {
+    const params = new URLSearchParams({ q: query, ...extra });
+    const res = await fetch(`/jobs?${params}`, { signal });
+    if (!res.ok) return [];
+    return await res.json();
+  };
+
+  const fetchJobsLevel = async (query, signal, extra = {}) => {
+    const params = new URLSearchParams({ q: query, ...extra });
+    const res = await fetch(`/jobs_levels?${params}`, { signal });
+    if (!res.ok) return [];
+    return await res.json();
+  };
+
+  const fetchJobsPosition = async (query, signal, extra = {}) => {
+    const params = new URLSearchParams({ q: query, ...extra });
+
+    const res = await fetch(`/jobs_positions?${params}`, { signal });
+    if (!res.ok) return [];
+    return await res.json();
+  };
 
   const fetchCities = async (query, signal, extra = {}) => {
     if (extra.type == 'domicile') {
@@ -521,7 +546,8 @@ export default function Profile({ user }) {
           end_date: w.end_date || "",
           salary: w.salary ?? "",
           currency: w.currency || "IDR",
-          employment_type: w.employment_type || "fulltime",
+          employment_type: w.employment_type || "",
+          employment_position: w.employment_position || "",
           description: w.description || "",
           notes: w.notes || ""
         }));
@@ -911,7 +937,6 @@ export default function Profile({ user }) {
                     <label className="form-label text-font-body">Nama Lengkap</label>
                     <input
                       type="text"
-                      defaultValue={userProfile.nama_lengkap}
                       onChange={e =>
                         setUserProfile(prev => ({
                           ...prev,
@@ -928,7 +953,6 @@ export default function Profile({ user }) {
                     <label className="form-label text-font-body">Nama Panggilan</label>
                     <input
                       type="text"
-                      defaultValue={userProfile.nama_panggilan}
                       className="form-underline"
                       placeholder="Nama Panggilan  . . . . ."
                       value={userProfile.nama_panggilan || ""}
@@ -959,7 +983,6 @@ export default function Profile({ user }) {
                     <label className="form-label text-font-body">Email</label>
                     <input
                       type="email"
-                      defaultValue={userProfile.email}
                       onChange={e =>
                         setUserProfile(prev => ({
                           ...prev,
@@ -1168,7 +1191,6 @@ export default function Profile({ user }) {
                     <label className="form-label text-font-body">Kode Pos</label>
                     <input
                       type="text"
-                      defaultValue={userProfile.kode_pos}
                       onChange={e =>
                         setUserProfile(prev => ({
                           ...prev,
@@ -1185,7 +1207,6 @@ export default function Profile({ user }) {
                     <label className="form-label text-font-body">Alamat</label>
                     <textarea
                       rows={2}
-                      defaultValue={userProfile.alamat}
                       onChange={e =>
                         setUserProfile(prev => ({
                           ...prev,
@@ -1336,12 +1357,15 @@ export default function Profile({ user }) {
 
                             <div className="form-field">
                               <label className="form-label text-font-body">Pekerjaan</label>
-                              <input
-                                type="text"
-                                className="form-underline"
-                                placeholder="Pekerjaan  . . . . ."
-                                value={m.occupation || ""}
-                                onChange={e=>updateFamilyMember(type,m.id,"occupation",e.target.value)}
+                              <CustomSelect
+                                async
+                                loadOptions={fetchJobs}
+                                value={m.occupation ? { label: m.occupation, value: m.occupationId } : null}
+                                onChange={(selected) =>
+                                  updateFamilyMember(type, m.id, "occupation", selected ? selected.label : "")
+                                }
+                                placeholder="Pilih Pekerjaan"
+                                noOptionsMessage={() => "Data tidak ditemukan"}
                               />
                             </div>
 
@@ -1770,19 +1794,34 @@ export default function Profile({ user }) {
                             </div>
 
                             <div className="form-field">
-                              <label className="form-label text-font-body">Jenis Kerja</label>
-                              <select
-                                value={job.employment_type || ""}
-                                onChange={e => updateWork(type, job.id, "employment_type", e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:border-black"
-                              >
-                                <option value="">Pilih jenis kerja</option>
-                                <option value="fulltime">Fulltime</option>
-                                <option value="parttime">Parttime</option>
-                                <option value="contract">Contract</option>
-                                <option value="freelance">Freelance</option>
-                                <option value="internship">Internship</option>
-                              </select>
+                              <label className="form-label text-font-body">Jabatan</label>
+                              <CustomSelect
+                                async
+                                loadOptions={fetchJobsLevel}
+                                value={job.employment_type ? { label: job.employment_type, value: job.employment_typeId } : null}
+                                onChange={(selected) =>{
+                                  updateWork(type, job.id, "employment_type", selected ? selected.label : "")
+                                  setFormData((prev) => ({...prev,levelPosition: selected ? selected : null,}));
+                                }}
+                                placeholder="Pilih Jabatan"
+                                noOptionsMessage={() => "Data tidak ditemukan"}
+                              />
+                            </div>
+
+                            <div className="form-field">
+                              <label className="form-label text-font-body">Posisi</label>
+                              <CustomSelect
+                                async
+                                loadOptions={(q,s) => fetchJobsPosition(q, s, { level: formData.levelPosition?.value})}
+                                value={job.employment_position ? { label: job.employment_position, value: job.employment_positionId } : null}
+                                onChange={(selected) => {
+                                  console.log();
+                                  updateWork(type,job.id,"employment_position",selected ? selected.label : "");
+                                  setFormData((prev) => ({...prev,levelPosition: selected ? selected : null,}));
+                                }}
+                                placeholder="Pilih Posisi"
+                                noOptionsMessage={() => "Data tidak ditemukan"}
+                              />
                             </div>
 
                             <div className="form-field">

@@ -18,7 +18,10 @@ use App\Models\{
     MasterMarriage,
     MasterRegions,
     MasterSubdistrict,
-    MasterVillage
+    MasterVillage,
+    MasterJobs,
+    MasterJobsLevels,
+    MasterJobsPositions
 };
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Services\ProfileService;
@@ -264,6 +267,21 @@ class MainController extends Controller
     public function getVillage(Request $request)
     {
         return MasterVillage::searchActive($request->q, 10, $request->country, $request->region, $request->district, $request->subdistrict, $request->id);
+    }
+
+    public function getJobs(Request $request)
+    {
+        return MasterJobs::searchActive($request->q, 10, $request->id);
+    }
+
+    public function getJobsLevels(Request $request)
+    {
+        return MasterJobsLevels::searchActive($request->q, 10, $request->id);
+    }
+
+    public function getJobsPositions(Request $request)
+    {
+        return MasterJobsPositions::searchActive($request->q, 10, $request->level, $request->id);
     }
 
 }//END OF CLASS

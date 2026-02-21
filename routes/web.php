@@ -42,6 +42,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/regions', [MainController::class, 'getRegions'])->name('getRegions');
     Route::get('/subdistrict', [MainController::class, 'getSubdistrict'])->name('getSubdistrict');
     Route::get('/village', [MainController::class, 'getVillage'])->name('getVillage');
+    Route::get('/jobs', [MainController::class, 'getJobs'])->name('getJobs');
+    Route::get('/jobs_levels', [MainController::class, 'getJobsLevels'])->name('getJobsLevels');
+    Route::get('/jobs_positions', [MainController::class, 'getJobsPositions'])->name('getJobsPositions');
 
     // Modules
     Route::get('/{any}', [ControlPanelController::class, 'index'])->where('any', '^(?!api|login|logout).*$');
