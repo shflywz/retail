@@ -990,6 +990,28 @@ export default function Profile({ user }) {
     }
   };
 
+  const allDegrees = Object.values(educationData).flatMap(entries =>
+    entries.map(e => e.degree).filter(Boolean)
+  );
+  const degreesString = allDegrees.length > 0 ? ', ' + allDegrees.join(', ') : '';
+
+  // Ambil data pekerjaan saat ini dari workData
+  const currentJobs = workData.current || [];
+
+  // Buat array deskripsi pekerjaan (misal: "Manager - Marketing")
+  const jobDescriptions = currentJobs.map(job => {
+    const position = job.employment_position || job.position || '';
+    const type = job.employment_type || job.type || '';
+    // Gabungkan jabatan dan posisi, misal "Manager (Marketing)" atau "Manager - Marketing"
+    if (type && position) return `${type} - ${position}`;
+    if (type) return type;
+    if (position) return position;
+    return '';
+  }).filter(Boolean);
+
+  // Gabungkan dengan koma jika ada lebih dari satu
+  const currentJobString = jobDescriptions.length > 0 ? jobDescriptions.join(', ') : '';
+
   return (
     <>
       <FullscreenLoader show={isInitialLoading} />
@@ -1016,10 +1038,10 @@ export default function Profile({ user }) {
                 " " +
                 userProfile.nama_lengkap +
                 " " +
-                (userProfile.gelar_belakang ?? "")}
+                (degreesString ?? "")}
             </h2>
             <p className="text-sm text-gray-500">
-              {userProfile.title ?? "jabatan"}
+              {currentJobString ?? ""}
             </p>
           </div>
 
@@ -1062,7 +1084,7 @@ export default function Profile({ user }) {
             </div>
 
             {/* avatar besar */}
-            <div className="absolute left-1/2 -translate-x-1/2 -bottom-16 flex flex-col items-center">
+            <div className="absolute left-1/2 -translate-x-1/2 -bottom-0 flex flex-col items-center">
               <div className="relative w-32 h-32 rounded-full bg-white p-1 shadow-xl group">
                 <div className="w-full h-full rounded-full bg-brand text-white flex items-center justify-center text-4xl font-bold overflow-hidden">
                   {avatarPreview || userProfile.foto_profil ? (
@@ -1082,18 +1104,6 @@ export default function Profile({ user }) {
                 >
                   <Icon path={mdiIcons.mdiPencil} size={0.7} />
                 </button>
-              </div>
-
-              <div className="mt-4 text-center">
-                <h1 className="text-2xl font-semibold text-gray-900">
-                  {userProfile.nama_lengkap}
-                </h1>
-                <p className="text-sm text-gray-600">
-                  {userProfile.title ?? "jabatan"}
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  {userProfile.tempat_lahir}
-                </p>
               </div>
             </div>
 
