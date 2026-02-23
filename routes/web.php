@@ -50,7 +50,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/jobs_positions', [MainController::class, 'getJobsPositions'])->name('getJobsPositions');
 
     // Modules
-    Route::get('/{any}', [ControlPanelController::class, 'index'])->where('any', '^(?!api|login|logout).*$');
+    // Route::get('/{any}', [ControlPanelController::class, 'index'])->where('any', '^(?!api|login|logout).*$');
+    Route::get('/{any}', [MainController::class, '__invoke'])->where('any', '^(?!api|login|logout).*$');
 });
 
 require __DIR__.'/auth.php';

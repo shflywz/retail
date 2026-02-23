@@ -6,7 +6,7 @@ import RouteLoadingBar from './Components/RouteLoadingBar'
 import NotFoundPage from './Pages/NotFoundPage'
 
 // Import semua screens
-const modules = import.meta.glob('./Modules/**/Index.jsx')
+const modules = import.meta.glob('./Modules/**/*.jsx');
 
 // Top progress bar component
 const TopProgressBar = ({ isActive }) => {
@@ -62,22 +62,27 @@ const LoadingScreen = () => (
 )
 
 export default function LoadContentApp({ initialPath, data }) {
-  const location = useLocation()
-  const [loading, setLoading] = useState(false)
+  const location = useLocation();
+  const [loading, setLoading] = useState(false);
 
-  // Normalisasi path
-  const normalizedPathname = location.pathname.replace(/_/g, '')
-  const bootstrapUrl = '/' + initialPath
-    .replace('Modules/', '')
-    .split('/')
-    .map(p => p.toLowerCase())
-    .join('/')
+  // console.log('initialPath dari blade:', initialPath);
 
-  // Lazy module
-  const fileName = initialPath.split('/').pop() + '.jsx'
-  const key = Object.keys(modules).find(k => k.endsWith(fileName))
-  const LazyScreen = key ? lazy(modules[key]) : null
-  const isModuleNotFound = !key && location.pathname !== '/' && location.pathname !== '/profile'
+  const normalizedInitialPath = initialPath.replace(/\\/g, '/');
+  const bootstrapUrl = '/' + normalizedInitialPath.replace('Modules/', '');
+  const filePath = './' + normalizedInitialPath + '.jsx'; // <-- perbaikan di sini
+
+  // console.log('bootstrapUrl:', bootstrapUrl);
+  // console.log('filePath:', filePath);
+
+  const modules = import.meta.glob('./Modules/**/*.jsx');
+  const keys = Object.keys(modules);
+  // console.log('Semua key modules:', keys);
+
+  const key = keys.find(k => k === filePath);
+  // console.log('key yang cocok:', key);
+
+  const LazyScreen = key ? lazy(modules[key]) : null;
+  // console.log('LazyScreen:', LazyScreen ? 'ada' : 'tidak ada');
 
   return (
     <div className="relative min-h-screen bg-[#f3f2ef] overflow-hidden">
@@ -103,14 +108,6 @@ export default function LoadContentApp({ initialPath, data }) {
 
             {/* Profile statis */}
             <Route path="/profile" element={<Profile user={data} />} />
-
-            {/* Redirect dari underscore URL ke normalized URL */}
-            {location.pathname.includes('_') && (
-              <Route
-                path={location.pathname}
-                element={<Navigate to={normalizedPathname} replace />}
-              />
-            )}
 
             {/* Module screens */}
             {LazyScreen && (

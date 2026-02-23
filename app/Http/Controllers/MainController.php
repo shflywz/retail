@@ -11,6 +11,7 @@ use App\Models\CommonModel;
 use App\Models\UsersBiodata;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use App\Models\{
     MasterDistrict,
     MasterCountry,
@@ -44,6 +45,43 @@ class MainController extends Controller
         }
 
         return redirect()->route('login');
+    }
+
+    public function __invoke(Request $request, $any)
+    {
+        // Split the path into segments
+        $segments = explode('/', $any);
+
+        // Module name is the first segment
+        $module = $segments[0] ?? null;
+        if (!$module) {
+            abort(404);
+        }
+
+        // Convert module name to studly case for namespace
+        $moduleStudly = Str::studly($module);
+
+        // Determine action (second segment, default 'index')
+        $action = $segments[1] ?? 'index';
+        // Remove the first two segments to get parameters
+        $parameters = array_slice($segments, 2);
+
+        // Build the controller class name
+        // Assuming controllers are in App\Modules\{Module}\Presentation\Controllers\{Module}Controller
+        $controllerClass = "App\\Modules\\{$moduleStudly}\\Presentation\\Controllers\\{$moduleStudly}Controller";
+
+        if (!class_exists($controllerClass)) {
+            abort(404, "Controller for module {$module} not found.");
+        }
+
+        $controller = app($controllerClass);
+
+        if (!method_exists($controller, $action)) {
+            abort(404, "Action {$action} not found in controller.");
+        }
+
+        // Call the controller action with parameters
+        return $controller->$action(...$parameters);
     }
 
     public function index(Request $request)

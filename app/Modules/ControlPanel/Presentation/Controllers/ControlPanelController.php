@@ -24,7 +24,7 @@ class ControlPanelController extends Controller
     public function index()
     {
         return view('content', [
-            'path' => 'Modules/ControlPanel/Index',
+            'path' => 'Modules/control_panel/index',
         ]);
     }
 
@@ -54,5 +54,10 @@ class ControlPanelController extends Controller
         $command->handle($id);
 
         return redirect()->back();
+    }
+
+    public function daftarpegawai()
+    {
+        die;
     }
 }
