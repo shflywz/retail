@@ -436,7 +436,7 @@ export default function daftar_pegawai() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-3xl bg-brand-secondary text-white flex items-center justify-center shadow">
+              <div className="h-10 w-10 rounded-3xl bg-brand text-white flex items-center justify-center shadow">
                 <Icon path={mdiIcons.mdiMagnify} size={1} />
               </div>
               <div>
@@ -512,7 +512,7 @@ export default function daftar_pegawai() {
           <div className="flex justify-end mt-6">
             <button
               onClick={handleSearch}
-              className="h-10 px-3 rounded-lg bg-brand-secondary text-white font-medium
+              className="h-10 px-3 rounded-lg bg-brand text-white font-medium
                         hover:scale-[1.02]
                         transition flex items-center gap-2"
             >

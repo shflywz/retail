@@ -98,38 +98,30 @@ const Modal = ({
     full: 'max-w-full mx-0 w-full h-full rounded-none',
   };
 
-  // Handle perubahan isOpen
+  // Handle perubahan isOpen (tanpa ketergantungan pada animationState)
   useEffect(() => {
     clearAllTimers();
 
     if (isOpen) {
-      if (animationState === 'exiting') {
-        setAnimationState('entering');
-        const timer = setTimeout(() => {
-          setAnimationState('entered');
-        }, 50);
-        timersRef.current.push(timer);
-      } else {
-        setIsVisible(true);
-        setAnimationState('entering');
-        const timer = setTimeout(() => {
-          setAnimationState('entered');
-        }, 50);
-        timersRef.current.push(timer);
-      }
+      // Modal akan dibuka
+      setIsVisible(true);
+      setAnimationState('entering');
+      const timer = setTimeout(() => {
+        setAnimationState('entered');
+      }, 50); // delay kecil untuk memicu transisi
+      timersRef.current.push(timer);
     } else {
-      if (animationState === 'entering' || animationState === 'entered') {
-        setAnimationState('exiting');
-        const timer = setTimeout(() => {
-          setIsVisible(false);
-          setAnimationState('exited');
-        }, 400);
-        timersRef.current.push(timer);
-      }
+      // Modal akan ditutup
+      setAnimationState('exiting');
+      const timer = setTimeout(() => {
+        setIsVisible(false);
+        setAnimationState('exited');
+      }, 400); // durasi animasi keluar
+      timersRef.current.push(timer);
     }
 
     return clearAllTimers;
-  }, [isOpen, animationState, clearAllTimers]);
+  }, [isOpen, clearAllTimers]); // Hanya bergantung pada isOpen
 
   // Escape key & scroll lock
   useEffect(() => {
@@ -240,10 +232,36 @@ const Modal = ({
         </div>
 
         {/* Body dengan scroll otomatis */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-8 py-5">
           {children}
         </div>
 
+        {/* Footer (jika ada) */}
+        {footer !== undefined ? (
+          footer
+        ) : (
+          (onConfirm || onCancel) && (
+            <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50">
+              <button
+                onClick={handleCancel}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+              >
+                {cancelText}
+              </button>
+              {onConfirm && (
+                <button
+                  onClick={onConfirm}
+                  className={`px-4 py-2 text-sm font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors ${
+                    confirmButtonClasses[confirmVariant] ||
+                    'bg-blue-600 hover:bg-blue-700 text-white'
+                  }`}
+                >
+                  {confirmText}
+                </button>
+              )}
+            </div>
+          )
+        )}
       </div>
     </div>,
     document.body
