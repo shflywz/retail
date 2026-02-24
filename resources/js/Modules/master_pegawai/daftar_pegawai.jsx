@@ -4,7 +4,6 @@ import {
   createColumnHelper,
   useReactTable,
   getCoreRowModel,
-  getPaginationRowModel,
   flexRender,
 } from "@tanstack/react-table";
 import * as mdiIcons from "@mdi/js";
@@ -137,8 +136,13 @@ export default function daftar_pegawai() {
   const [loading, setLoading] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
 
-  // Pagination
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 25 });
+  // Pagination info from server
+  const [paginationInfo, setPaginationInfo] = useState({
+    currentPage: 1,
+    perPage: 25,
+    total: 0,
+    lastPage: 1,
+  });
 
   // Filters
   const [filters, setFilters] = useState({
@@ -152,12 +156,10 @@ export default function daftar_pegawai() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   /* =======================
-     Fetch Data dari API dengan filter
+     Fetch Data dari API dengan filter (POST)
   ======================= */
-  const loadData = async (filterParams = {}) => {
-    // Tentukan loading state: jika filterParams kosong berarti initial load, gunakan setLoading
-    // Jika tidak kosong, berarti pencarian, gunakan setIsSearching
-    const isInitialLoad = Object.keys(filterParams).length === 0;
+  const loadData = async (filterParams = {}, page = 1, perPage = 25) => {
+    const isInitialLoad = Object.keys(filterParams).length === 0 && page === 1 && perPage === 25;
     if (isInitialLoad) {
       setLoading(true);
     } else {
@@ -165,29 +167,51 @@ export default function daftar_pegawai() {
     }
 
     try {
-      // Bangun query string dari filterParams yang tidak kosong
-      const queryParams = new URLSearchParams();
-      Object.entries(filterParams).forEach(([key, value]) => {
-        if (value && value.trim() !== "") {
-          // Mapping khusus untuk status (t/f) ke Active/Inactive jika perlu
-          // Sesuaikan dengan kebutuhan API
-          queryParams.append(key, value);
+      // Bangun body request
+      const body = {
+        ...filterParams,
+        page: page,
+        per_page: perPage,
+      };
+
+      // Hapus nilai kosong (optional, tergantung backend)
+      // Kita hanya filter untuk field selain page & per_page
+      const cleanBody = {};
+      Object.entries(body).forEach(([key, value]) => {
+        if (key === 'page' || key === 'per_page') {
+          cleanBody[key] = value;
+        } else if (value !== undefined && value !== null && value !== '') {
+          cleanBody[key] = value;
         }
       });
 
-      const url = `/master_pegawai/list_pegawai${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
-      const response = await fetch(url);
+      const csrfToken = window.parent.document.querySelector('meta[name="csrf-token"]')?.content;
+      const response = await fetch('/master_pegawai/list_pegawai', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'X-CSRF-TOKEN': csrfToken,
+        },
+        body: JSON.stringify(cleanBody),
+      });
+
       if (!response.ok) throw new Error('Gagal mengambil data');
-      
+
       const result = await response.json();
 
-      // Transformasi: tambahkan field birthInfo jika belum ada
-      const transformed = result.map(item => ({
+      // Transformasi data
+      const transformed = result.data.map(item => ({
         ...item,
         birthInfo: item.birthInfo || 
           `${item.tempat_lahir || ''}${item.tempat_lahir && item.tanggal_lahir ? ', ' : ''}${item.tanggal_lahir || ''}`.trim(),
       }));
       setData(transformed);
+      setPaginationInfo({
+        currentPage: result.current_page,
+        perPage: result.per_page,
+        total: result.total,
+        lastPage: result.last_page,
+      });
     } catch (err) {
       Toast("error", "Gagal mengambil data pegawai. Silakan coba lagi.");
       setData([]);
@@ -197,12 +221,13 @@ export default function daftar_pegawai() {
       } else {
         setIsSearching(false);
       }
+      Toast("success", "Berhasil menampilkan data karyawan.");
     }
   };
 
-  // Initial load tanpa filter
+  // Initial load
   useEffect(() => {
-    loadData({});
+    loadData({}, 1, 25);
   }, []);
 
   /* =======================
@@ -254,12 +279,18 @@ export default function daftar_pegawai() {
 
   /* Actions */
   const handleSearch = () => {
-    // Set appliedFilters ke nilai filter saat ini
     setAppliedFilters(filters);
-    // Panggil loadData dengan filter yang baru
-    loadData(filters);
-    // Reset pagination ke halaman pertama
-    setPagination(p => ({ ...p, pageIndex: 0 }));
+    loadData(filters, 1, paginationInfo.perPage);
+  };
+
+  const handlePageSizeChange = (size) => {
+    loadData(appliedFilters, 1, size);
+  };
+
+  const goToPage = (newPage) => {
+    if (newPage >= 1 && newPage <= paginationInfo.lastPage) {
+      loadData(appliedFilters, newPage, paginationInfo.perPage);
+    }
   };
 
   const handleExportXLS = () => {
@@ -271,7 +302,7 @@ export default function daftar_pegawai() {
   const handleAddSuccess = () => {
     setIsModalOpen(false);
     // Refresh data dengan filter yang sedang aktif
-    loadData(appliedFilters);
+    loadData(appliedFilters, paginationInfo.currentPage, paginationInfo.perPage);
   };
 
   const handleCancel = () => setIsModalOpen(false);
@@ -280,7 +311,7 @@ export default function daftar_pegawai() {
      Columns Definition
   ======================= */
   const columns = useMemo(() => [
-    columnHelper.accessor("name", {
+    columnHelper.accessor("fullname", {
       header: "Nama Lengkap",
       cell: info => (
         <div>
@@ -337,14 +368,11 @@ export default function daftar_pegawai() {
     }),
   ], [openDropdownId]);
 
-  /* Table */
+  /* Table - tanpa pagination internal */
   const table = useReactTable({
-    data: data, // langsung gunakan data dari API (sudah terfilter di server)
+    data: data,
     columns,
-    state: { pagination },
-    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
   });
 
   /* Helper render input filter */
@@ -500,7 +528,7 @@ export default function daftar_pegawai() {
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <Icon path={mdiIcons.mdiDatabaseOutline} size={0.9} />
-              Jumlah Data {data.length}
+              Jumlah Data {paginationInfo.total}
             </div>
           </div>
 
@@ -552,9 +580,9 @@ export default function daftar_pegawai() {
                 {[25, 50, 100].map(size => (
                   <button
                     key={size}
-                    onClick={() => setPagination({ pageIndex: 0, pageSize: size })}
+                    onClick={() => handlePageSizeChange(size)}
                     className={`px-4 py-1.5 rounded-full transition ${
-                      pagination.pageSize === size
+                      paginationInfo.perPage === size
                         ? "bg-white shadow text-gray-900"
                         : "text-gray-500 hover:text-gray-700"
                     }`}
@@ -568,18 +596,18 @@ export default function daftar_pegawai() {
             {/* Pagination */}
             <div className="flex items-center gap-5">
               <button
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
+                onClick={() => goToPage(paginationInfo.currentPage - 1)}
+                disabled={paginationInfo.currentPage === 1}
                 className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-gray-100 disabled:opacity-30 transition"
               >
                 <Icon path={mdiIcons.mdiChevronLeft} size={0.9} />
               </button>
               <span className="text-gray-500">
-                Halaman {table.getPageCount() ? pagination.pageIndex + 1 : 0} / {table.getPageCount()}
+                Halaman {paginationInfo.currentPage} / {paginationInfo.lastPage}
               </span>
               <button
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
+                onClick={() => goToPage(paginationInfo.currentPage + 1)}
+                disabled={paginationInfo.currentPage === paginationInfo.lastPage}
                 className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-gray-100 disabled:opacity-30 transition"
               >
                 <Icon path={mdiIcons.mdiChevronRight} size={0.9} />

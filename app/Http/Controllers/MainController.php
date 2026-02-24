@@ -69,7 +69,6 @@ class MainController extends Controller
         // Build the controller class name
         // Assuming controllers are in App\Modules\{Module}\Presentation\Controllers\{Module}Controller
         $controllerClass = "App\\Modules\\{$moduleStudly}\\Presentation\\Controllers\\{$moduleStudly}Controller";
-
         if (!class_exists($controllerClass)) {
             abort(404, "Controller for module {$module} not found.");
         }
@@ -81,7 +80,7 @@ class MainController extends Controller
         }
 
         // Call the controller action with parameters
-        return $controller->$action(...$parameters);
+        return app()->call([$controller, $action], $parameters);
     }
 
     public function index(Request $request)
