@@ -1,3 +1,4 @@
+import ReactDOM from 'react-dom';
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   createColumnHelper,
@@ -8,6 +9,8 @@ import {
 } from "@tanstack/react-table";
 import * as mdiIcons from "@mdi/js";
 import { Icon } from "@mdi/react";
+import Modal from "../../Components/Modal";
+import TambahPegawaiForm from './tambah_pegawai';
 
 /* =======================
    Dummy Data (ditambah birthInfo)
@@ -30,25 +33,64 @@ const columnHelper = createColumnHelper();
    Komponen ActionCell (untuk dropdown dengan klik di luar)
 ======================= */
 const ActionCell = ({ row, openDropdownId, setOpenDropdownId }) => {
+  const buttonRef = useRef(null);
   const dropdownRef = useRef(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+
   const isOpen = openDropdownId === row.id;
+  const dropdownWidth = 160; // w-40 = 160px
+  const dropdownHeight = 100; // perkiraan tinggi, bisa diganti dengan ukuran dinamis
 
-  // Toggle dropdown
-  const toggleDropdown = () => {
-    setOpenDropdownId(isOpen ? null : row.id);
-  };
+  // Update posisi dropdown saat terbuka atau terjadi scroll/resize
+  useEffect(() => {
+    const updatePosition = () => {
+      if (isOpen && buttonRef.current) {
+        const rect = buttonRef.current.getBoundingClientRect();
 
-  // Handler aksi
-  const handleAction = (action) => {
-    console.log(action, row.original);
-    setOpenDropdownId(null);
-    // Implementasi aksi nyata di sini (misal: buka modal)
-  };
+        // Hitung posisi horizontal: dropdown di kiri tombol (sisi kanan dropdown sejajar sisi kanan tombol)
+        let left = rect.right + window.scrollX - dropdownWidth;
 
-  // Klik di luar untuk menutup
+        // Jika terlalu ke kiri (melebihi batas kiri layar), geser ke kanan
+        if (left < window.scrollX) {
+          left = window.scrollX;
+        }
+
+        // Jika setelah digeser masih melebihi batas kanan (misal layar sempit), geser ke kiri lagi
+        if (left + dropdownWidth > window.innerWidth + window.scrollX) {
+          left = window.innerWidth + window.scrollX - dropdownWidth;
+        }
+
+        // Hitung posisi vertikal: prioritaskan di bawah tombol, jika tidak cukup di bawah maka di atas
+        let top = rect.bottom + window.scrollY;
+        if (rect.bottom + dropdownHeight > window.innerHeight + window.scrollY) {
+          top = rect.top + window.scrollY - dropdownHeight;
+        }
+
+        setDropdownPosition({ top, left });
+      }
+    };
+
+    if (isOpen) {
+      updatePosition();
+      window.addEventListener("scroll", updatePosition, true); // capture untuk semua scroll
+      window.addEventListener("resize", updatePosition);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [isOpen, dropdownWidth, dropdownHeight]);
+
+  // Tutup dropdown saat klik di luar
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      if (
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target) &&
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
         setOpenDropdownId(null);
       }
     };
@@ -62,34 +104,57 @@ const ActionCell = ({ row, openDropdownId, setOpenDropdownId }) => {
     };
   }, [isOpen, setOpenDropdownId]);
 
+  const toggleDropdown = () => {
+    setOpenDropdownId(isOpen ? null : row.id);
+  };
+
+  const handleAction = (action) => {
+    console.log(action, row.original);
+    setOpenDropdownId(null);
+    // Implementasi aksi nyata di sini
+  };
+
   return (
-    <div className="relative flex justify-center" ref={dropdownRef}>
+    <div className="relative flex justify-center" ref={buttonRef}>
       <button
         onClick={toggleDropdown}
         className="p-2 rounded-full hover:bg-gray-100 transition"
       >
         <Icon path={mdiIcons.mdiDotsVertical} size={0.8} />
       </button>
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-          <ul className="py-1 text-sm text-gray-700">
-            <li
-              onClick={() => handleAction("edit")}
-              className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-            >
-              <Icon path={mdiIcons.mdiPencil} size={0.7} />
-              Edit
-            </li>
-            <li
-              onClick={() => handleAction("delete")}
-              className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2 text-red-600"
-            >
-              <Icon path={mdiIcons.mdiDelete} size={0.7} />
-              Hapus
-            </li>
-          </ul>
-        </div>
-      )}
+
+      {isOpen &&
+        ReactDOM.createPortal(
+          <div
+            ref={dropdownRef}
+            style={{
+              position: "absolute",
+              top: dropdownPosition.top,
+              left: dropdownPosition.left,
+              width: `${dropdownWidth}px`,
+              zIndex: 9999,
+            }}
+            className="bg-white rounded-lg shadow-lg border border-gray-200"
+          >
+            <ul className="py-1 text-sm text-gray-700">
+              <li
+                onClick={() => handleAction("edit")}
+                className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+              >
+                <Icon path={mdiIcons.mdiPencil} size={0.7} />
+                Edit
+              </li>
+              <li
+                onClick={() => handleAction("delete")}
+                className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2 text-red-600"
+              >
+                <Icon path={mdiIcons.mdiDelete} size={0.7} />
+                Hapus
+              </li>
+            </ul>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
@@ -97,7 +162,7 @@ const ActionCell = ({ row, openDropdownId, setOpenDropdownId }) => {
 /* =======================
    Component Utama
 ======================= */
-export default function Index() {
+export default function daftar_pegawai() {
   /* Pagination */
   const [pagination, setPagination] = useState({
     pageIndex: 0,
@@ -225,8 +290,21 @@ export default function Index() {
     console.log("Export XLS", data);
   };
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const handleAddEmployee = () => {
-    console.log("Tambah Pegawai");
+    setIsModalOpen(true);
+  };
+
+  const handleAddSuccess = () => {
+    setIsModalOpen(false);
+    // Lakukan refresh data jika perlu
+    console.log('Pegawai berhasil ditambahkan');
+  };
+
+  // Handler batal
+  const handleCancel = () => {
+    setIsModalOpen(false);
   };
 
   /* =======================
@@ -358,7 +436,7 @@ export default function Index() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-brand-secondary text-white flex items-center justify-center shadow">
+              <div className="h-10 w-10 rounded-3xl bg-brand-secondary text-white flex items-center justify-center shadow">
                 <Icon path={mdiIcons.mdiMagnify} size={1} />
               </div>
               <div>
@@ -434,12 +512,12 @@ export default function Index() {
           <div className="flex justify-end mt-6">
             <button
               onClick={handleSearch}
-              className="h-11 px-6 rounded-full bg-brand-secondary text-white font-medium
+              className="h-10 px-3 rounded-lg bg-brand-secondary text-white font-medium
                         hover:scale-[1.02]
                         transition flex items-center gap-2"
             >
               <Icon path={mdiIcons.mdiMagnify} size={0.9} />
-              Cari
+              Cari Data
             </button>
           </div>
         </div>
@@ -566,6 +644,15 @@ export default function Index() {
         </div>
       </div>
 
+            <Modal
+              isOpen={isModalOpen}
+              onClose={() => setIsModalOpen(false)}
+              title="Tambah Pegawai Baru"
+              size="xl"
+              closeOnClickOutside={false}
+            >
+              <TambahPegawaiForm onSuccess={handleAddSuccess} onCancel={handleCancel} />
+            </Modal>
     </div>
   );
 }
