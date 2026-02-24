@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom';
 import { Icon } from '@mdi/react';
 import { mdiClose } from '@mdi/js';
 
-// Keyframes animasi (disisipkan ke head secara otomatis)
+// Keyframes animasi yang lebih smooth (tanpa bounce)
 const injectKeyframes = () => {
   if (typeof document === 'undefined') return;
   const styleId = 'modal-custom-animations';
@@ -20,41 +20,18 @@ const injectKeyframes = () => {
       0% { opacity: 1; backdrop-filter: blur(4px); }
       100% { opacity: 0; backdrop-filter: blur(0px); }
     }
-    @keyframes modalContentEnter {
-      0% { opacity: 0; transform: scale(0.9) translateY(20px); }
-      40% { opacity: 1; transform: scale(1.05) translateY(-5px); }
-      70% { transform: scale(0.98) translateY(2px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+    @keyframes modalContentFadeIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
     }
-    @keyframes modalContentExit {
-      0% { opacity: 1; transform: scale(1) translateY(0); }
-      30% { transform: scale(1.02) translateY(-3px); opacity: 1; }
-      100% { opacity: 0; transform: scale(0.9) translateY(20px); }
+    @keyframes modalContentFadeOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
     }
   `;
   document.head.appendChild(style);
 };
 
-/**
- * Modal component reusable dengan animasi smooth dan desain modern.
- *
- * @param {Object} props
- * @param {boolean} props.isOpen - Status modal (terbuka/tutup)
- * @param {function} props.onClose - Fungsi untuk menutup modal
- * @param {string} props.title - Judul modal
- * @param {React.ReactNode} props.children - Konten modal
- * @param {string} props.size - Ukuran modal: 'sm', 'md', 'lg', 'xl', 'full'
- * @param {boolean} props.closeOnClickOutside - Tutup saat klik di luar (default true)
- * @param {string} props.className - Kelas tambahan untuk konten modal
- * @param {React.ReactNode} props.footer - Konten footer (jika tidak menggunakan footer standar)
- * @param {string} props.confirmText - Teks tombol konfirmasi (default 'Simpan')
- * @param {string} props.cancelText - Teks tombol batal (default 'Batal')
- * @param {function} props.onConfirm - Fungsi saat tombol konfirmasi diklik
- * @param {function} props.onCancel - Fungsi saat tombol batal diklik (default panggil onClose)
- * @param {boolean} props.hideCloseButton - Sembunyikan tombol close di header
- * @param {string} props.confirmVariant - Varian tombol konfirmasi: 'primary' | 'danger' | 'success' (default 'primary')
- * @param {React.ReactNode} props.headerIcon - Ikon di samping judul (komponen @mdi/react)
- */
 const Modal = ({
   isOpen,
   onClose,
@@ -73,23 +50,20 @@ const Modal = ({
   headerIcon,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const [animationState, setAnimationState] = useState('exited'); // 'entering', 'entered', 'exiting'
+  const [animationState, setAnimationState] = useState('exited');
   const modalRef = useRef(null);
   const overlayRef = useRef(null);
   const timersRef = useRef([]);
 
-  // Inject keyframes sekali
   useEffect(() => {
     injectKeyframes();
   }, []);
 
-  // Bersihkan semua timer
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach(timer => clearTimeout(timer));
     timersRef.current = [];
   }, []);
 
-  // Ukuran modal
   const sizeClasses = {
     sm: 'max-w-md',
     md: 'max-w-lg',
@@ -98,69 +72,57 @@ const Modal = ({
     full: 'max-w-full mx-0 w-full h-full rounded-none',
   };
 
-  // Handle perubahan isOpen (tanpa ketergantungan pada animationState)
+  // Efek transisi berdasarkan isOpen (tanpa dependensi animationState)
   useEffect(() => {
     clearAllTimers();
 
     if (isOpen) {
-      // Modal akan dibuka
       setIsVisible(true);
       setAnimationState('entering');
       const timer = setTimeout(() => {
         setAnimationState('entered');
-      }, 50); // delay kecil untuk memicu transisi
+      }, 50); // delay kecil untuk memicu transisi CSS
       timersRef.current.push(timer);
     } else {
-      // Modal akan ditutup
       setAnimationState('exiting');
       const timer = setTimeout(() => {
         setIsVisible(false);
         setAnimationState('exited');
-      }, 400); // durasi animasi keluar
+      }, 300); // durasi 300ms sesuai animasi
       timersRef.current.push(timer);
     }
 
     return clearAllTimers;
-  }, [isOpen, clearAllTimers]); // Hanya bergantung pada isOpen
+  }, [isOpen, clearAllTimers]);
 
   // Escape key & scroll lock
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
+      if (e.key === 'Escape' && isOpen) onClose();
     };
-
     if (isOpen) {
       document.addEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
     }
-
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'unset';
     };
   }, [isOpen, onClose]);
 
-  // Klik di luar
   const handleOverlayClick = (e) => {
     if (closeOnClickOutside && e.target === overlayRef.current && isOpen) {
       onClose();
     }
   };
 
-  // Penanganan tombol batal
   const handleCancel = () => {
-    if (onCancel) {
-      onCancel();
-    } else {
-      onClose();
-    }
+    if (onCancel) onCancel();
+    else onClose();
   };
 
-  // Varian tombol konfirmasi
   const confirmButtonClasses = {
     primary: 'bg-blue-600 hover:bg-blue-700 text-white',
     danger: 'bg-red-600 hover:bg-red-700 text-white',
@@ -171,23 +133,24 @@ const Modal = ({
 
   const isActive = isOpen && (animationState === 'entering' || animationState === 'entered');
 
+  // Style animasi berdasarkan state
   const overlayAnimationStyle =
     animationState === 'entering'
-      ? { animation: 'modalOverlayFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards' }
+      ? { animation: 'modalOverlayFadeIn 0.3s ease forwards' }
       : animationState === 'exiting'
-      ? { animation: 'modalOverlayFadeOut 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards' }
+      ? { animation: 'modalOverlayFadeOut 0.3s ease forwards' }
       : animationState === 'entered'
       ? { opacity: 1, backdropFilter: 'blur(4px)' }
       : { opacity: 0 };
 
   const contentAnimationStyle =
     animationState === 'entering'
-      ? { animation: 'modalContentEnter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' }
+      ? { animation: 'modalContentFadeIn 0.3s ease forwards' }
       : animationState === 'exiting'
-      ? { animation: 'modalContentExit 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards' }
+      ? { animation: 'modalContentFadeOut 0.3s ease forwards' }
       : animationState === 'entered'
-      ? { opacity: 1, transform: 'scale(1) translateY(0)' }
-      : { opacity: 0, transform: 'scale(0.9) translateY(20px)' };
+      ? { opacity: 1, transform: 'scale(1)' }
+      : { opacity: 0, transform: 'scale(0.95)' };
 
   return ReactDOM.createPortal(
     <div
@@ -212,7 +175,7 @@ const Modal = ({
           pointerEvents: isActive ? 'auto' : 'none',
         }}
       >
-        {/* Header dengan gradasi */}
+        {/* Header */}
         <div className="relative bg-brand px-4 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {headerIcon && <div className="text-white">{headerIcon}</div>}
@@ -231,12 +194,10 @@ const Modal = ({
           )}
         </div>
 
-        {/* Body dengan scroll otomatis */}
-        <div className="flex-1 overflow-y-auto px-8 py-5">
-          {children}
-        </div>
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
 
-        {/* Footer (jika ada) */}
+        {/* Footer */}
         {footer !== undefined ? (
           footer
         ) : (
@@ -252,8 +213,7 @@ const Modal = ({
                 <button
                   onClick={onConfirm}
                   className={`px-4 py-2 text-sm font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors ${
-                    confirmButtonClasses[confirmVariant] ||
-                    'bg-blue-600 hover:bg-blue-700 text-white'
+                    confirmButtonClasses[confirmVariant] || 'bg-blue-600 hover:bg-blue-700 text-white'
                   }`}
                 >
                   {confirmText}
