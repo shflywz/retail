@@ -8,7 +8,7 @@ class MasterPegawaiRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Atur otorisasi sesuai kebutuhan
+        return true;
     }
 
     public function rules(): array
@@ -17,9 +17,11 @@ class MasterPegawaiRequest extends FormRequest
             'name'       => 'nullable|string|max:100',
             'email'      => 'nullable|string|email|max:100',
             'tgl_lahir'  => 'nullable|string|max:50',
-            'status'     => 'nullable|in:t,f,Active,Inactive', // menerima kedua format
+            'status'     => 'nullable|in:t,f,Active,Inactive',
             'jabatan'    => 'nullable|string|max:50',
             'posisi'     => 'nullable|string|max:50',
+            'page'       => 'nullable|integer|min:1',
+            'per_page'   => 'nullable|integer|min:1|max:100',
         ];
     }
 
@@ -28,5 +30,14 @@ class MasterPegawaiRequest extends FormRequest
         return [
             'status.in' => 'Status harus bernilai t, f, Active, atau Inactive',
         ];
+    }
+
+    /**
+     * Ambil data validasi dari JSON body.
+     * Method ini HARUS public karena override dari FormRequest.
+     */
+    public function validationData()
+    {
+        return $this->json()->all();
     }
 }

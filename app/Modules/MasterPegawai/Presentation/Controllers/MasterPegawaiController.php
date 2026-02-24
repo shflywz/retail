@@ -23,14 +23,21 @@ class MasterPegawaiController extends Controller
         ]);
     }
 
-    public function list_pegawai(MasterPegawaiRequest $request)
+    function list_pegawai(MasterPegawaiRequest $request)
     {
-        $filters = $request->validated();
+        $validated = $request->validated();
 
-        $data = $this->masterPegawaiQuery->getListPegawai($filters);
+        // Filter adalah semua field kecuali page dan per_page
+        $filters = collect($validated)->except(['page', 'per_page'])->toArray();
+        $page = $validated['page'] ?? 1;
+        $perPage = $validated['per_page'] ?? 15;
 
-        $data->transform(function ($item) {
-            $item->birthInfo = $item->birthInfo;
+        $data = $this->masterPegawaiQuery->getListPegawai($filters, $perPage, $page);
+
+        // Transformasi data di dalam paginator
+        $data->getCollection()->transform(function ($item) {
+            $item->birthInfo = $item->birthInfo ?? 
+                trim(($item->tempat_lahir ?? '') . ($item->tempat_lahir && $item->tanggal_lahir ? ', ' : '') . ($item->tanggal_lahir ?? ''));
             return $item;
         });
 

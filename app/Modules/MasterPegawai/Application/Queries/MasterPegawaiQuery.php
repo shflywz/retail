@@ -21,9 +21,8 @@ class MasterPegawaiQuery
      * @param int $perPage Jumlah data per halaman (default 15)
      * @return LengthAwarePaginator
      */
-    function getListPegawai(array $filters, int $perPage = 15): LengthAwarePaginator
+    function getListPegawai(array $filters, int $perPage = 15, int $page = 1): LengthAwarePaginator
     {
-        // Delegasikan pencarian ke repository
-        return $this->masterPegawaiRepository->getListPegawai($filters, $perPage);
+        return $this->masterPegawaiRepository->getListPegawai($filters, $perPage, $page);
     }
 }

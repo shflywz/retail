@@ -26,7 +26,7 @@ class MasterPegawaiRepository
         $this->helper = new CommonHelper();
     }
 
-    public function getListPegawai(array $filters, int $perPage = 15): LengthAwarePaginator
+    public function getListPegawai(array $filters, int $perPage = 15, int $page = 1): LengthAwarePaginator
     {
         // if(optional(Auth::user())->uaid == 1) $this->helper->enableDebug(true);
 
@@ -34,7 +34,7 @@ class MasterPegawaiRepository
 
         // Filter nama (case‑insensitive, partial match)
         if (!empty($filters['name'])) {
-            $query->where('name', 'ILIKE', '%' . $filters['name'] . '%');
+            $query->where('fullname', 'ILIKE', '%' . $filters['name'] . '%');
         }
 
         // Filter email
@@ -68,6 +68,7 @@ class MasterPegawaiRepository
             $sql = $query->toSql();
             $bindings = $query->getBindings();
             echo CommonHelper::sqlDebug($sql, $bindings);
+            die;
         }
 
         return $query->paginate($perPage);
