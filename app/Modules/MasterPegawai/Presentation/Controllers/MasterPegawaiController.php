@@ -27,11 +27,9 @@ class MasterPegawaiController extends Controller
     {
         $validated = $request->validated();
 
-        // Filter adalah semua field kecuali page dan per_page
         $filters = collect($validated)->except(['page', 'per_page'])->toArray();
         $page = $validated['page'] ?? 1;
         $perPage = $validated['per_page'] ?? 15;
-
         $data = $this->masterPegawaiQuery->getListPegawai($filters, $perPage, $page);
 
         // Transformasi data di dalam paginator

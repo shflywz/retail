@@ -56,7 +56,12 @@ return new class extends Migration
                 b.work AS data_pekerjaan,
                 b.document AS data_dokumen,
                 b.bio,
-                b.notes_internal AS notes
+                b.notes_internal AS notes,
+                b.is_active AS status,
+                b.mobile AS no_hp,
+                b.blood_type AS golongan_darah,
+                b.work->'current'->0->>'employment_type' AS jabatan,
+                b.work->'current'->0->>'employment_position' AS posisi
             FROM users_app a
             LEFT JOIN users_biodata b ON b.uaid = a.uaid
             LEFT JOIN master_district c ON c.idmd = b.birth_place

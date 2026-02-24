@@ -3,6 +3,7 @@
 namespace App\Modules\MasterPegawai\Infrastructure\Persistence\Repositories;
 
 use App\Modules\MasterPegawai\Infrastructure\Persistence\Models\MasterPegawaiModel;
+use Illuminate\Support\Facades\DB;
 use CommonHelper;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -21,18 +22,18 @@ class MasterPegawaiRepository
      */
     protected $helper;
 
-    public function __construct()
+    function __construct()
     {
         $this->helper = new CommonHelper();
     }
 
-    public function getListPegawai(array $filters, int $perPage = 15, int $page = 1): LengthAwarePaginator
+    function getListPegawai(array $filters, int $perPage = 15, int $page = 1): LengthAwarePaginator
     {
         // if(optional(Auth::user())->uaid == 1) $this->helper->enableDebug(true);
 
-        $query = MasterPegawaiModel::query();
+        $query = DB::table('view_biodata');
 
-        // Filter nama (case‑insensitive, partial match)
+        // Filter nama
         if (!empty($filters['name'])) {
             $query->where('fullname', 'ILIKE', '%' . $filters['name'] . '%');
         }
@@ -42,7 +43,7 @@ class MasterPegawaiRepository
             $query->where('email', 'ILIKE', '%' . $filters['email'] . '%');
         }
 
-        // Filter tanggal lahir (pencarian persis, jika input berupa tanggal)
+        // Filter tanggal lahir
         if (!empty($filters['tgl_lahir'])) {
             $query->whereDate('tanggal_lahir', '=', $filters['tgl_lahir']);
         }
@@ -58,20 +59,24 @@ class MasterPegawaiRepository
             $query->where('role', $filters['jabatan']);
         }
 
-        // Filter posisi (jika ada kolom 'posisi' di database)
-        if (!empty($filters['posisi']) && $this->columnExists('posisi')) {
-            $query->where('posisi', $filters['posisi']);
+        // Filter posisi jika kolom ada
+        if (!empty($filters['posisi'])) {
+            // Cek apakah kolom 'posisi' ada di tabel
+            if ($this->columnExists('posisi')) {
+                $query->where('posisi', $filters['posisi']);
+            }
         }
 
-        // Debugging jika diaktifkan secara global
         if (CommonHelper::$debug) {
-            $sql = $query->toSql();
-            $bindings = $query->getBindings();
-            echo CommonHelper::sqlDebug($sql, $bindings);
-            die;
+            DB::enableQueryLog();
+            $result = $query->paginate($perPage, ['*'], 'page', $page);
+            $log = DB::getQueryLog();
+            $lastQuery = end($log);
+            dd($lastQuery);
+            return $result;
+        } else {
+            return $query->paginate($perPage, ['*'], 'page', $page);
         }
-
-        return $query->paginate($perPage);
     }
 
     /**
