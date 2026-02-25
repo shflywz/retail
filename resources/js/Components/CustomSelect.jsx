@@ -16,7 +16,11 @@ export default function CustomSelect({
   async = false,
   loadOptions,
   debounceMs = 400,
-  noOptionsMessage
+  noOptionsMessage,
+
+  // portal props
+  menuPortalTarget = document.body, // default ke body
+  menuShouldBlockScroll = false,
 }) {
   const [asyncOptions, setAsyncOptions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -59,7 +63,8 @@ export default function CustomSelect({
     }),
     placeholder: (p) => ({ ...p, color: "var(--iv-text-placeholder)", margin: 0 }),
     input: (p) => ({ ...p, margin: 0, padding: 0, flex: 1 }),
-    menu: (p) => ({ ...p, fontSize: "0.875rem" }),
+    menu: (p) => ({ ...p, fontSize: "0.875rem", zIndex: 9999 }), // zIndex tinggi
+    menuPortal: (p) => ({ ...p, zIndex: 9999 }), // penting untuk portal
     dropdownIndicator: (p) => ({ ...p, padding: 4 }),
     indicatorSeparator: () => ({ display: "none" }),
   };
@@ -146,6 +151,10 @@ export default function CustomSelect({
       isLoading={async ? loading : isLoading}
       onMenuClose={handleClose}
       noOptionsMessage={noOptionsMessage}
+      // Portal props
+      menuPortalTarget={menuPortalTarget}
+      menuShouldBlockScroll={menuShouldBlockScroll}
+      menuPosition="fixed" // gunakan fixed agar posisi akurat saat scroll
     />
   );
 }

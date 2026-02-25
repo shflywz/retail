@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom';
 import { Icon } from '@mdi/react';
 import { mdiClose } from '@mdi/js';
 
-// Keyframes animasi yang lebih smooth (tanpa bounce)
+// Keyframes untuk animasi getar (shaking)
 const injectKeyframes = () => {
   if (typeof document === 'undefined') return;
   const styleId = 'modal-custom-animations';
@@ -12,21 +12,10 @@ const injectKeyframes = () => {
   const style = document.createElement('style');
   style.id = styleId;
   style.innerHTML = `
-    @keyframes modalOverlayFadeIn {
-      0% { opacity: 0; backdrop-filter: blur(0px); }
-      100% { opacity: 1; backdrop-filter: blur(4px); }
-    }
-    @keyframes modalOverlayFadeOut {
-      0% { opacity: 1; backdrop-filter: blur(4px); }
-      100% { opacity: 0; backdrop-filter: blur(0px); }
-    }
-    @keyframes modalContentFadeIn {
-      0% { opacity: 0; transform: scale(0.95); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    @keyframes modalContentFadeOut {
-      0% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(0.95); }
+    @keyframes modalShake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
     }
   `;
   document.head.appendChild(style);
@@ -50,7 +39,8 @@ const Modal = ({
   headerIcon,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const [animationState, setAnimationState] = useState('exited');
+  const [isClosing, setIsClosing] = useState(false);
+  const [shake, setShake] = useState(false);
   const modalRef = useRef(null);
   const overlayRef = useRef(null);
   const timersRef = useRef([]);
@@ -72,23 +62,21 @@ const Modal = ({
     full: 'max-w-full mx-0 w-full h-full rounded-none',
   };
 
-  // Efek transisi berdasarkan isOpen (tanpa dependensi animationState)
+  // Efek untuk mengontrol visibilitas dan animasi berdasarkan isOpen
   useEffect(() => {
     clearAllTimers();
 
     if (isOpen) {
+      // Buka modal
+      setIsClosing(false);
       setIsVisible(true);
-      setAnimationState('entering');
-      const timer = setTimeout(() => {
-        setAnimationState('entered');
-      }, 50); // delay kecil untuk memicu transisi CSS
-      timersRef.current.push(timer);
     } else {
-      setAnimationState('exiting');
+      // Tutup modal: mulai animasi keluar
+      setIsClosing(true);
       const timer = setTimeout(() => {
         setIsVisible(false);
-        setAnimationState('exited');
-      }, 300); // durasi 300ms sesuai animasi
+        setIsClosing(false);
+      }, 300); // durasi transisi 300ms
       timersRef.current.push(timer);
     }
 
@@ -113,8 +101,14 @@ const Modal = ({
   }, [isOpen, onClose]);
 
   const handleOverlayClick = (e) => {
-    if (closeOnClickOutside && e.target === overlayRef.current && isOpen) {
-      onClose();
+    if (e.target === overlayRef.current) {
+      if (closeOnClickOutside && isOpen) {
+        onClose();
+      } else if (!closeOnClickOutside && isOpen) {
+        // Efek getar
+        setShake(true);
+        setTimeout(() => setShake(false), 500);
+      }
     }
   };
 
@@ -131,36 +125,20 @@ const Modal = ({
 
   if (!isVisible) return null;
 
-  const isActive = isOpen && (animationState === 'entering' || animationState === 'entered');
-
-  // Style animasi berdasarkan state
-  const overlayAnimationStyle =
-    animationState === 'entering'
-      ? { animation: 'modalOverlayFadeIn 0.3s ease forwards' }
-      : animationState === 'exiting'
-      ? { animation: 'modalOverlayFadeOut 0.3s ease forwards' }
-      : animationState === 'entered'
-      ? { opacity: 1, backdropFilter: 'blur(4px)' }
-      : { opacity: 0 };
-
-  const contentAnimationStyle =
-    animationState === 'entering'
-      ? { animation: 'modalContentFadeIn 0.3s ease forwards' }
-      : animationState === 'exiting'
-      ? { animation: 'modalContentFadeOut 0.3s ease forwards' }
-      : animationState === 'entered'
-      ? { opacity: 1, transform: 'scale(1)' }
-      : { opacity: 0, transform: 'scale(0.95)' };
+  // Menentukan class untuk transisi
+  const modalTransitionClass = isClosing ? 'opacity-0 scale-95' : 'opacity-100 scale-100';
+  const overlayTransitionClass = isClosing ? 'opacity-0' : 'opacity-100';
 
   return ReactDOM.createPortal(
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-[10000] flex items-center justify-center"
+      className={`fixed inset-0 z-[10000] flex items-center justify-center transition-all duration-300 ease-in-out ${
+        overlayTransitionClass
+      }`}
       style={{
         backgroundColor: 'rgba(0, 0, 0, 0.4)',
-        pointerEvents: isActive ? 'auto' : 'none',
-        ...overlayAnimationStyle,
+        backdropFilter: isClosing ? 'blur(0px)' : 'blur(4px)',
       }}
       aria-modal="true"
       role="dialog"
@@ -168,11 +146,11 @@ const Modal = ({
     >
       <div
         ref={modalRef}
-        className={`relative w-full flex flex-col ${sizeClasses[size]} bg-white rounded-2xl shadow-2xl overflow-hidden ${className}`}
+        className={`relative w-full flex flex-col ${sizeClasses[size]} bg-white rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 ease-out transform ${
+          modalTransitionClass
+        } ${shake ? 'animate-[modalShake_0.5s_ease-in-out]' : ''} ${className}`}
         style={{
-          ...contentAnimationStyle,
           maxHeight: size === 'full' ? '100vh' : 'calc(100vh - 4rem)',
-          pointerEvents: isActive ? 'auto' : 'none',
         }}
       >
         {/* Header */}

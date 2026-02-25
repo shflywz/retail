@@ -1,5 +1,5 @@
-// components/DatePicker.jsx
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import ReactDOM from "react-dom";
 import {
   format,
   addMonths,
@@ -23,31 +23,93 @@ export default function DatePicker({
   className = "",
   maxDate = null,
   minDate = null,
-  showTime = false, // enable time picker
+  showTime = false,
 }) {
   const [showCalendar, setShowCalendar] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(value);
   const [range, setRange] = useState({ from: null, to: null });
   const [selectedTime, setSelectedTime] = useState({ hours: "00", minutes: "00" });
+  const [dropdownStyle, setDropdownStyle] = useState({});
+
   const inputRef = useRef();
+  const calendarRef = useRef();
 
-  // Toggle dropdown calendar
-  const toggleCalendar = () => setShowCalendar((prev) => !prev);
+  // Fungsi menghitung posisi dropdown
+  const updateDropdownPosition = useCallback(() => {
+    if (inputRef.current) {
+      const rect = inputRef.current.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const dropdownHeight = 400; // perkiraan tinggi dropdown, bisa disesuaikan
+      let top = rect.bottom + 4;
+      let left = rect.left;
 
-  // Close dropdown if click outside
-  const handleClickOutside = (e) => {
-    if (inputRef.current && !inputRef.current.contains(e.target)) {
-      setShowCalendar(false);
+      // Jika tidak cukup di bawah, taruh di atas
+      if (spaceBelow < dropdownHeight && rect.top > dropdownHeight) {
+        top = rect.top - dropdownHeight - 4;
+      }
+
+      // Batasi agar tidak keluar layar kiri/kanan
+      const dropdownWidth = 320; // w-80 = 20rem = 320px
+      if (left + dropdownWidth > window.innerWidth) {
+        left = window.innerWidth - dropdownWidth - 8;
+      }
+      if (left < 0) left = 8;
+
+      setDropdownStyle({ top, left });
     }
+  }, []);
+
+  // Toggle dropdown
+  const toggleCalendar = () => {
+    if (!showCalendar) {
+      updateDropdownPosition();
+    }
+    setShowCalendar((prev) => !prev);
   };
 
+  // Klik di luar untuk menutup
   useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        inputRef.current &&
+        !inputRef.current.contains(e.target) &&
+        calendarRef.current &&
+        !calendarRef.current.contains(e.target)
+      ) {
+        setShowCalendar(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Handle date selection
+  // Update posisi saat scroll/resize jika dropdown terbuka
+  useEffect(() => {
+    if (!showCalendar) return;
+
+    // Panggil sekali saat pertama kali muncul
+    updateDropdownPosition();
+
+    const handleScrollResize = () => {
+      updateDropdownPosition();
+    };
+
+    window.addEventListener("scroll", handleScrollResize, true);
+    window.addEventListener("resize", handleScrollResize);
+
+    return () => {
+      window.removeEventListener("scroll", handleScrollResize, true);
+      window.removeEventListener("resize", handleScrollResize);
+    };
+  }, [showCalendar, updateDropdownPosition]);
+
+  // Sync selectedDate dengan value prop
+  useEffect(() => {
+    setSelectedDate(value);
+  }, [value]);
+
+  // Handle date click
   const handleDateClick = (day) => {
     if (mode === "single") {
       setSelectedDate(day);
@@ -76,8 +138,8 @@ export default function DatePicker({
     setSelectedTime((prev) => ({ ...prev, [name]: value }));
     if (selectedDate) {
       const updatedDate = new Date(selectedDate);
-      updatedDate.setHours(Number(name === "hours" ? value : selectedTime.hours));
-      updatedDate.setMinutes(Number(name === "minutes" ? value : selectedTime.minutes));
+      updatedDate.setHours(name === "hours" ? Number(value) : Number(selectedTime.hours));
+      updatedDate.setMinutes(name === "minutes" ? Number(value) : Number(selectedTime.minutes));
       onChange(updatedDate);
     }
   };
@@ -113,7 +175,7 @@ export default function DatePicker({
     );
   };
 
-  // Header with month/year dropdown
+  // Header
   const renderHeader = () => {
     const months = Array.from({ length: 12 }, (_, i) =>
       format(new Date(2000, i, 1), "MMMM", { locale: id })
@@ -132,7 +194,6 @@ export default function DatePicker({
         >
           ◀
         </button>
-
         <div className="flex gap-2 items-center">
           <select
             value={currentMonth.getMonth()}
@@ -145,7 +206,6 @@ export default function DatePicker({
               <option key={idx} value={idx}>{month}</option>
             ))}
           </select>
-
           <select
             value={currentMonth.getFullYear()}
             onChange={(e) =>
@@ -158,7 +218,6 @@ export default function DatePicker({
             ))}
           </select>
         </div>
-
         <button
           onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
           className="text-gray-500 hover:text-gray-700 transition-colors"
@@ -169,7 +228,7 @@ export default function DatePicker({
     );
   };
 
-  // Render calendar days
+  // Render days
   const renderDays = () => {
     const monthStart = startOfMonth(currentMonth);
     const monthEnd = endOfMonth(monthStart);
@@ -188,15 +247,16 @@ export default function DatePicker({
         let isSelected = false;
         let isInRange = false;
 
-        if (mode === "single") isSelected = selectedDate && isSameDay(day, selectedDate);
-        else {
+        if (mode === "single") {
+          isSelected = selectedDate && isSameDay(day, selectedDate);
+        } else {
           isSelected = (range.from && isSameDay(day, range.from)) || (range.to && isSameDay(day, range.to));
           if (range.from && range.to && day > range.from && day < range.to) isInRange = true;
         }
 
         days.push(
           <div
-            key={day}
+            key={day.toString()}
             onClick={() => !isDisabled && handleDateClick(cloneDay)}
             className={`
               flex items-center justify-center w-10 h-10 rounded-lg text-sm font-medium
@@ -213,13 +273,17 @@ export default function DatePicker({
         );
         day = addDays(day, 1);
       }
-      rows.push(<div key={day} className="grid grid-cols-7 gap-1 mt-1">{days}</div>);
+      rows.push(
+        <div key={day.toString()} className="grid grid-cols-7 gap-1 mt-1">
+          {days}
+        </div>
+      );
       days = [];
     }
     return <div className="p-4">{rows}</div>;
   };
 
-  // Display value in input
+  // Display value
   const displayValue = () => {
     if (mode === "single") {
       if (!selectedDate) return "";
@@ -238,36 +302,38 @@ export default function DatePicker({
   return (
     <div className={`relative w-full ${className}`} ref={inputRef}>
       {label && <label className="form-label text-font-body">{label}</label>}
-
       <div
-        onClick={toggleCalendar} // klik di div tetap toggle dropdown
+        onClick={toggleCalendar}
         className="w-full cursor-pointer flex justify-between items-center bg-white"
       >
         <input
           type="text"
-          value={displayValue() || placeholder} // controlled
+          value={displayValue() || placeholder}
           readOnly
           className="form-underline cursor-pointer"
           placeholder={placeholder}
         />
       </div>
 
-      {showCalendar && (
-        <div className="absolute z-50 mt-2 w-80 bg-white rounded-3xl shadow-2xl border border-gray-200">
-          {renderHeader()}
-          <div className="grid grid-cols-7 text-xs text-gray-500 px-4 pt-2">
-            <div>Min</div>
-            <div>Sel</div>
-            <div>Rab</div>
-            <div>Kam</div>
-            <div>Jum</div>
-            <div>Sab</div>
-            <div>Min</div>
-          </div>
-          {renderDays()}
-          {renderTimePicker()}
-        </div>
-      )}
+      {showCalendar &&
+        ReactDOM.createPortal(
+          <div
+            ref={calendarRef}
+            className="fixed z-[9999] w-80 bg-white rounded-3xl shadow-2xl border border-gray-200"
+            style={{
+              top: dropdownStyle.top,
+              left: dropdownStyle.left,
+            }}
+          >
+            {renderHeader()}
+            <div className="grid grid-cols-7 text-xs text-gray-500 px-4 pt-2">
+              <div>Min</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+            </div>
+            {renderDays()}
+            {renderTimePicker()}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Icon } from '@mdi/react';
 import { mdiMagnify, mdiChevronDown, mdiChevronUp, mdiLoading } from '@mdi/js';
+import DatePicker from './DatePicker'; // Sesuaikan path
+import CustomSelect from './CustomSelect'; // Sesuaikan path
 
 /**
  * FilterBar – Komponen filter dinamis.
@@ -11,6 +13,13 @@ import { mdiMagnify, mdiChevronDown, mdiChevronUp, mdiLoading } from '@mdi/js';
  *   - type: 'text'|'select'|'date'|dll
  *   - placeholder?: string
  *   - options?: array untuk select [{ value, label }]
+ *   - isMulti?: boolean (untuk select multi)
+ *   - isClearable?: boolean (default true untuk select)
+ *   - async?: boolean (untuk select async)
+ *   - loadOptions?: function (input, signal) => Promise (untuk async)
+ *   - debounceMs?: number (default 400)
+ *   - isLoading?: boolean (loading state manual)
+ *   - dateProps?: object (opsional props tambahan untuk DatePicker)
  * @param {Object} props.filters - State filter saat ini
  * @param {function} props.onFilterChange - Callback saat nilai berubah (name, value)
  * @param {function} props.onSearch - Callback saat tombol cari diklik
@@ -34,23 +43,67 @@ const FilterBar = ({
   const renderField = (field) => {
     const baseClassName = "form-underline w-full";
 
+    // Handle tipe select dengan CustomSelect
     if (field.type === 'select') {
+      const isMulti = field.isMulti || false;
+      const isClearable = field.isClearable !== undefined ? field.isClearable : false;
+
+      // Konversi nilai filters ke format yang diharapkan react-select
+      const options = field.options || [];
+      const selectedValue = isMulti
+        ? options.filter(opt => filters[field.name]?.includes(opt.value))
+        : options.find(opt => opt.value === filters[field.name]) || null;
+
+      const handleSelectChange = (newValue) => {
+        if (isMulti) {
+          const values = newValue ? newValue.map(opt => opt.value) : [];
+          onFilterChange(field.name, values);
+        } else {
+          const value = newValue ? newValue.value : '';
+          onFilterChange(field.name, value);
+        }
+      };
+
       return (
         <div key={field.name} className="form-field">
           <label className="form-label text-font-body">{field.label}</label>
-          <select
-            value={filters[field.name] || ''}
-            onChange={(e) => onFilterChange(field.name, e.target.value)}
-            className={baseClassName}
-          >
-            {field.options.map(opt => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
+          <CustomSelect
+            value={selectedValue}
+            onChange={handleSelectChange}
+            options={options}
+            placeholder={field.placeholder || "Pilih..."}
+            isClearable={isClearable}
+            isMulti={isMulti}
+            className="w-full"
+            // Props async
+            async={field.async}
+            loadOptions={field.loadOptions}
+            debounceMs={field.debounceMs}
+            isLoading={field.isLoading}
+            noOptionsMessage={field.noOptionsMessage}
+          />
         </div>
       );
     }
 
+    // Handle tipe date dengan DatePicker
+    if (field.type === 'date') {
+      const datePickerProps = field.dateProps || {};
+      return (
+        <div key={field.name} className="form-field">
+          <DatePicker
+            label={field.label}
+            placeholder={field.placeholder || "Pilih tanggal"}
+            value={filters[field.name] || null}
+            onChange={(value) => onFilterChange(field.name, value)}
+            className="w-full"
+            {...datePickerProps}
+          />
+        </div>
+      );
+    }
+
+    // Default untuk tipe text, number, email, dll
     return (
       <div key={field.name} className="form-field">
         <label className="form-label text-font-body">{field.label}</label>

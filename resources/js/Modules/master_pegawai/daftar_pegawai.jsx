@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   createColumnHelper,
   useReactTable,
@@ -34,7 +34,10 @@ export default function DaftarPegawai() {
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Definisikan field filter (spesifik untuk modul ini)
+  // Melacak apakah ini pertama kali load
+  const isFirstLoad = useRef(true);
+
+  // Definisikan field filter
   const filterFields = [
     { name: "name", label: "Nama Lengkap", type: "text", placeholder: "Nama Lengkap . . . . ." },
     { name: "email", label: "Email Address", type: "text", placeholder: "Email Address . . . . ." },
@@ -72,7 +75,7 @@ export default function DaftarPegawai() {
     },
   ];
 
-  // Aksi yang tersedia (spesifik modul)
+  // Aksi yang tersedia
   const actions = useMemo(() => [
     {
       label: 'Edit Data',
@@ -101,7 +104,7 @@ export default function DaftarPegawai() {
     },
   ], []);
 
-  // Transformasi data spesifik
+  // Transformasi data
   const transformData = (items) => items.map(item => ({
     ...item,
     birthInfo: item.birthInfo || 
@@ -109,9 +112,17 @@ export default function DaftarPegawai() {
   }));
 
   const loadData = async (filterParams = {}, page = 1, perPage = 25) => {
-    const isInitial = Object.keys(filterParams).length === 0 && page === 1 && perPage === 25;
-    if (isInitial) setLoading(true);
-    else setIsSearching(true);
+    // Hanya anggap initial jika pertama kali load dan parameter default
+    const isInitial = isFirstLoad.current && 
+                      Object.keys(filterParams).length === 0 && 
+                      page === 1 && 
+                      perPage === 25;
+
+    if (isInitial) {
+      setLoading(true);
+    } else {
+      setIsSearching(true);
+    }
 
     try {
       const body = cleanObject({ ...filterParams, page, per_page: perPage }, ['page', 'per_page']);
@@ -124,13 +135,24 @@ export default function DaftarPegawai() {
         total: result.total,
         lastPage: result.last_page,
       });
+      // Toast sukses tetap ditampilkan setiap kali data berhasil dimuat
       Toast("success", "Berhasil menampilkan data karyawan.");
     } catch (err) {
       Toast("error", "Gagal mengambil data pegawai. Silakan coba lagi.");
       setData([]);
+      // Reset pagination info agar konsisten
+      setPaginationInfo({
+        currentPage: 1,
+        perPage: 25,
+        total: 0,
+        lastPage: 1,
+      });
     } finally {
       setLoading(false);
       setIsSearching(false);
+      if (isFirstLoad.current) {
+        isFirstLoad.current = false;
+      }
     }
   };
 
