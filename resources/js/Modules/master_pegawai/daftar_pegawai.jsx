@@ -33,12 +33,82 @@ export default function DaftarPegawai() {
   const [appliedFilters, setAppliedFilters] = useState({});
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [jabatanOptions, setJabatanOptions] = useState([]);
+  const [posisiOptions, setPosisiOptions] = useState([]);
 
-  // Melacak apakah ini pertama kali load
   const isFirstLoad = useRef(true);
 
-  // Definisikan field filter
-  const filterFields = [
+  // Ambil data jabatan dari server (hanya sekali)
+  useEffect(() => {
+    const fetchJabatan = async () => {
+      try {
+        const result = await fetchWithCSRF('/jobs_levels', { method: 'GET' });
+        let options = [];
+        if (Array.isArray(result)) {
+          options = result;
+        } else if (result.data && Array.isArray(result.data)) {
+          options = result.data;
+        } else {
+          console.warn('Format response jabatan tidak dikenal', result);
+        }
+
+        // Tambahkan opsi "Semua Jabatan" di awal
+        setJabatanOptions([{ value: "", label: "Semua Jabatan" }, ...options]);
+      } catch (error) {
+        console.error('Gagal mengambil data jabatan', error);
+        setJabatanOptions([{ value: "", label: "Semua Jabatan" }]);
+      }
+    };
+
+    fetchJabatan();
+  }, []);
+
+  // Ambil nilai jabatan yang dipilih (bisa berupa objek atau string)
+  const selectedJabatanValue = useMemo(() => {
+    if (!filters.jabatan) return '';
+    if (typeof filters.jabatan === 'object' && filters.jabatan.value) return filters.jabatan.value;
+    return filters.jabatan; // jika langsung string
+  }, [filters.jabatan]);
+
+  // Fetch posisi berdasarkan jabatan terpilih (hanya jika jabatan dipilih)
+  useEffect(() => {
+    // Reset nilai posisi saat jabatan berubah
+    setFilters(prev => ({ ...prev, posisi: "" }));
+
+    if (!selectedJabatanValue) {
+      // Jika tidak ada jabatan terpilih, tampilkan opsi placeholder (nonaktif)
+      setPosisiOptions([
+        { value: "", label: "Pilih Jabatan Terlebih Dahulu", disabled: true }
+      ]);
+      return;
+    }
+
+    const fetchPosisiByJabatan = async () => {
+      try {
+        const url = `/jobs_positions?level=${encodeURIComponent(selectedJabatanValue)}`;
+        const result = await fetchWithCSRF(url, { method: 'GET' });
+
+        let options = [];
+        if (Array.isArray(result)) {
+          options = result;
+        } else if (result.data && Array.isArray(result.data)) {
+          options = result.data;
+        } else {
+          console.warn('Format response posisi tidak dikenal', result);
+        }
+
+        // Tambahkan opsi "Semua Posisi" di awal
+        setPosisiOptions([{ value: "", label: "Semua Posisi" }, ...options]);
+      } catch (error) {
+        console.error('Gagal mengambil data Posisi', error);
+        setPosisiOptions([{ value: "", label: "Semua Posisi" }]); // fallback sederhana
+      }
+    };
+
+    fetchPosisiByJabatan();
+  }, [selectedJabatanValue]);
+
+  const filterFields = useMemo(() => [
     { name: "name", label: "Nama Lengkap", type: "text", placeholder: "Nama Lengkap . . . . ." },
     { name: "email", label: "Email Address", type: "text", placeholder: "Email Address . . . . ." },
     { name: "tgl_lahir", label: "Tanggal Lahir", type: "date", placeholder: "Tanggal Lahir . . . . ." },
@@ -47,35 +117,42 @@ export default function DaftarPegawai() {
       label: "Status",
       type: "select",
       options: [
-        { value: "", label: "Semua" },
         { value: "t", label: "Aktif" },
         { value: "f", label: "Non-Aktif" },
       ],
+      debounceMs: 400,
+      isClearable: true,
+      placeholder: "Pilih Status . . . . .",
+      noOptionsMessage: () => "Status Tidak Ditemukan"
     },
     {
       name: "jabatan",
       label: "Jabatan",
       type: "select",
-      options: [
-        { value: "", label: "Semua Jabatan" },
-        { value: "Admin", label: "Admin" },
-        { value: "Editor", label: "Editor" },
-        { value: "Viewer", label: "Viewer" },
-      ],
+      async: true,
+      loadOptions: async (input, signal) => {
+        // Selalu fetch ke server, termasuk saat input kosong
+        const query = input ? `?q=${encodeURIComponent(input)}` : '';
+        const result = await fetchWithCSRF(`/jobs_levels${query}`, { method: 'GET', signal });
+        return result;
+      },
+      cacheOptions: false, // matikan cache agar selalu fetch ulang
+      debounceMs: 400,
+      isClearable: true,
+      placeholder: "Pilih Jabatan . . . . .",
+      noOptionsMessage: () => "Jabatan Tidak Ditemukan"
     },
     {
       name: "posisi",
       label: "Posisi",
       type: "select",
-      options: [
-        { value: "", label: "Semua Posisi" },
-        { value: "Active", label: "Active" },
-        { value: "Inactive", label: "Inactive" },
-      ],
-    },
-  ];
+      options: posisiOptions,
+      isClearable: true,
+      placeholder: "Pilih Posisi . . . . .",
+      noOptionsMessage: () => "Posisi Tidak Ditemukan"
+    }
+  ], [jabatanOptions, posisiOptions]);
 
-  // Aksi yang tersedia
   const actions = useMemo(() => [
     {
       label: 'Edit Data',
@@ -87,13 +164,13 @@ export default function DaftarPegawai() {
       label: 'Hak Akses',
       icon: mdiIcons.mdiMenu,
       color: 'text-font-header',
-      onClick: (rowData) => console.log('Edit', rowData),
+      onClick: (rowData) => console.log('Hak Akses', rowData),
     },
     {
       label: 'Authentikasi',
       icon: mdiIcons.mdiKeyChain,
       color: 'text-font-header',
-      onClick: (rowData) => console.log('Edit', rowData),
+      onClick: (rowData) => console.log('Authentikasi', rowData),
     },
     {
       label: 'Hapus',
@@ -112,7 +189,6 @@ export default function DaftarPegawai() {
   }));
 
   const loadData = async (filterParams = {}, page = 1, perPage = 25) => {
-    // Hanya anggap initial jika pertama kali load dan parameter default
     const isInitial = isFirstLoad.current && 
                       Object.keys(filterParams).length === 0 && 
                       page === 1 && 
@@ -135,12 +211,10 @@ export default function DaftarPegawai() {
         total: result.total,
         lastPage: result.last_page,
       });
-      // Toast sukses tetap ditampilkan setiap kali data berhasil dimuat
       Toast("success", "Berhasil menampilkan data karyawan.");
     } catch (err) {
       Toast("error", "Gagal mengambil data pegawai. Silakan coba lagi.");
       setData([]);
-      // Reset pagination info agar konsisten
       setPaginationInfo({
         currentPage: 1,
         perPage: 25,
@@ -180,6 +254,7 @@ export default function DaftarPegawai() {
   };
 
   const handleExportXLS = () => console.log("Export XLS", data);
+  const handleMigrasi = () => console.log("Migrasi Pegawai");
   const handleAddEmployee = () => setIsModalOpen(true);
   const handleAddSuccess = () => {
     setIsModalOpen(false);
@@ -258,7 +333,7 @@ export default function DaftarPegawai() {
   const headerActions = (
     <>
       <button
-        onClick={handleExportXLS}
+        onClick={handleMigrasi}
         className="h-9 w-9 rounded-full bg-red-500 text-white flex items-center justify-center shadow hover:scale-105 transition"
         title="Migrasi Pegawai"
       >

@@ -46,21 +46,28 @@ const FilterBar = ({
     // Handle tipe select dengan CustomSelect
     if (field.type === 'select') {
       const isMulti = field.isMulti || false;
-      const isClearable = field.isClearable !== undefined ? field.isClearable : false;
-
-      // Konversi nilai filters ke format yang diharapkan react-select
+      const isClearable = field.isClearable !== undefined ? field.isClearable : true;
       const options = field.options || [];
-      const selectedValue = isMulti
-        ? options.filter(opt => filters[field.name]?.includes(opt.value))
-        : options.find(opt => opt.value === filters[field.name]) || null;
+
+      // Tentukan selectedValue berdasarkan apakah field async
+      const selectedValue = field.async
+        ? (filters[field.name] && typeof filters[field.name] === 'object' ? filters[field.name] : null)
+        : isMulti
+          ? options.filter(opt => filters[field.name]?.includes(opt.value))
+          : options.find(opt => opt.value === filters[field.name]) || null;
 
       const handleSelectChange = (newValue) => {
         if (isMulti) {
           const values = newValue ? newValue.map(opt => opt.value) : [];
           onFilterChange(field.name, values);
         } else {
-          const value = newValue ? newValue.value : '';
-          onFilterChange(field.name, value);
+          if (field.async) {
+            // Simpan objek penuh jika ada, null jika clear
+            onFilterChange(field.name, newValue ? newValue : null);
+          } else {
+            const value = newValue ? newValue.value : '';
+            onFilterChange(field.name, value);
+          }
         }
       };
 
@@ -112,7 +119,9 @@ const FilterBar = ({
           value={filters[field.name] || ''}
           onChange={(e) => onFilterChange(field.name, e.target.value)}
           placeholder={field.placeholder}
-          className={baseClassName}
+          className={`${baseClassName} 
+          placeholder:text-gray-400 
+          placeholder:text-md`}
         />
       </div>
     );

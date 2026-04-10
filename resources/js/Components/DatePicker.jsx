@@ -310,7 +310,11 @@ export default function DatePicker({
           type="text"
           value={displayValue() || placeholder}
           readOnly
-          className="form-underline cursor-pointer"
+          className={`form-underline cursor-pointer ${
+            displayValue()
+              ? "text-gray-900"
+              : "text-gray-400 "
+          }`}
           placeholder={placeholder}
         />
       </div>
